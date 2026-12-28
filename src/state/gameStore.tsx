@@ -28,7 +28,6 @@ import { spinForRound } from '../game/draftSequence';
 import { canUndoLastPick } from '../game/draftRules';
 import { tryAddLeaderboardEntry } from '../game/leaderboard';
 import {
-  flushPendingDaily,
   loadPendingDailies,
   postDaily,
   savePendingDaily,
@@ -172,13 +171,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
   }, [state]);
 
-  useEffect(() => {
-    const flush = () => void flushPendingDaily();
-    flush();
-    window.addEventListener('online', flush);
-    return () => window.removeEventListener('online', flush);
-  }, []);
-
   const beginFranchiseSelect = useCallback(() => {
     moveOn();
     dispatch({ type: 'SET_SCREEN', screen: 'franchise-select' });
@@ -241,6 +233,28 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const pending = loadPendingDailies().find((p) => p.dateKey === state.dateKey);
     if (pending) void sendDaily(pending);
   }, [sendDaily, state.dateKey]);
+
+  const resultDay = state.screen === 'result' ? state.dateKey : null;
+  const resultDayRef = useRef(resultDay);
+  useEffect(() => {
+    resultDayRef.current = resultDay;
+  }, [resultDay]);
+
+  // Send anything left waiting, on opening the game and whenever the connection
+  // returns. A run whose result is on screen goes through sendDaily, so the
+  // screen hears about it.
+  useEffect(() => {
+    const flush = async () => {
+      for (const pending of loadPendingDailies()) {
+        const onScreen = pending.dateKey === resultDayRef.current;
+        await (onScreen ? sendDaily(pending) : postDaily(pending));
+      }
+    };
+    const onOnline = () => void flush();
+    onOnline();
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [sendDaily]);
 
   /**
    * Records the season on this device and shows it straight away. The online

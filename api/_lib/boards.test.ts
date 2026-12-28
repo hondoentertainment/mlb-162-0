@@ -14,7 +14,10 @@ import dailyHandler from '../daily';
 /** In-memory stand-in for Vercel Blob. */
 const store = vi.hoisted(() => new Map<string, string>());
 vi.mock('@vercel/blob', () => ({
-  put: vi.fn(async (path: string, body: string) => void store.set(path, body)),
+  put: vi.fn(async (path: string, body: string, opts: { allowOverwrite: boolean }) => {
+    if (store.has(path) && !opts.allowOverwrite) throw new Error('This blob already exists');
+    store.set(path, body);
+  }),
   list: vi.fn(async ({ prefix }: { prefix: string }) => ({
     blobs: [...store.keys()]
       .filter((pathname) => pathname.startsWith(prefix))
@@ -96,6 +99,15 @@ describe('/api/daily', () => {
     const again = await post({ id: 'a', picks: legalPicks({ dateKey }, 'first') });
     expect(again.body.wins).toBe(first.body.wins);
     expect(store.size).toBe(1);
+  });
+
+  it('keeps the first run when two posts from one device arrive together', async () => {
+    const both = await Promise.all([
+      post({ id: 'a', picks: legalPicks({ dateKey }, 'last') }),
+      post({ id: 'a', picks: legalPicks({ dateKey }, 'first') }),
+    ]);
+    expect(store.size).toBe(1);
+    expect(both[0].body.wins).toBe(both[1].body.wins);
   });
 
   it('orders the board by wins', async () => {

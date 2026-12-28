@@ -28,7 +28,7 @@ export function HindsightPanel({
       <p className="section-label">The nine you could have had</p>
       {missed <= 0 ? (
         <p className="round-meta">
-          You drafted as well as these spins allowed. We found no better nine in them.
+          We found no better nine than yours in these spins.
         </p>
       ) : (
         <>

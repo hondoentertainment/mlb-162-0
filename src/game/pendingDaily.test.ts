@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POSITIONS } from '../config/constants';
 import { previousUtcDateKey } from './career';
 import { utcDateKey } from './dailySeed';
-import { flushPendingDaily, loadPendingDailies, postDaily, savePendingDaily } from './pendingDaily';
+import { loadPendingDailies, postDaily, savePendingDaily } from './pendingDaily';
 
 const pending = {
   dateKey: utcDateKey(),
@@ -48,7 +48,7 @@ describe('pending Daily', () => {
     respond(200, { rank: 1 });
     await postDaily(pending);
     expect(loadPendingDailies()).toEqual([yesterday]);
-    await flushPendingDaily();
+    await postDaily(yesterday);
     expect(loadPendingDailies()).toEqual([]);
   });
 

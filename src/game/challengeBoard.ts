@@ -1,3 +1,4 @@
+import { getOrCreateAttemptId } from './attemptId.js';
 import type { SubmittedPick } from './submittedPick.js';
 
 export interface ChallengeBoardEntry {
@@ -33,16 +34,7 @@ function attemptIdKey(code: string): string {
 }
 
 export function getOrCreateChallengeAttemptId(code: string): string {
-  try {
-    const key = attemptIdKey(code);
-    const existing = localStorage.getItem(key);
-    if (existing) return existing;
-    const id = `c_${code}_${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(key, id);
-    return id;
-  } catch {
-    return `c_${code}_anon`;
-  }
+  return getOrCreateAttemptId(attemptIdKey(code), `c_${code}`);
 }
 
 export async function submitChallengeBoard(input: {

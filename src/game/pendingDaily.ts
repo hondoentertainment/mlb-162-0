@@ -61,8 +61,3 @@ export async function postDaily(pending: PendingDaily): Promise<DailyPostResult>
   store(withoutDay(pending.dateKey));
   return sent.error ? { status: 'rejected' } : { status: 'posted', rank: sent.rank ?? null };
 }
-
-/** Sends anything left over from an earlier visit. */
-export async function flushPendingDaily(): Promise<void> {
-  for (const pending of loadPendingDailies()) await postDaily(pending);
-}

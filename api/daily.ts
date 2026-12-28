@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { utcDateKey } from '../src/game/dailySeed.js';
 import { parsePicks, verifyDailyRun } from '../src/game/verifyRun.js';
 import {
+  compareEntries,
   cors,
   entryFromRun,
   parseBody,
@@ -10,7 +11,7 @@ import {
   rateLimited,
   readTopEntries,
   serverError,
-  writeEntry,
+  writeFirstEntry,
 } from './_lib/board.js';
 
 const MAX_ENTRIES = 100;
@@ -73,18 +74,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // One attempt a day: a repeat post from the same device (a retry after a
       // dropped connection, say) gets its first entry back, not a new score.
       const prefix = prefixFor(dateKey);
-      const board = await readTopEntries(prefix, Infinity);
-      let entry = board.find((e) => e.id === id);
-      if (!entry) {
-        entry = entryFromRun(id, verified, body.displayName);
-        await writeEntry(prefix, entry);
-        board.push(entry);
-        board.sort((a, b) => b.wins - a.wins || a.createdAt.localeCompare(b.createdAt));
-      }
+      const entry = await writeFirstEntry(
+        prefix,
+        entryFromRun(id, verified, body.displayName),
+      );
+      const others = await readTopEntries(prefix, Infinity);
+      const rank = 1 + others.filter((e) => e.id !== id && compareEntries(e, entry) < 0).length;
 
       return res.status(200).json({
         ok: true,
-        rank: board.indexOf(entry) + 1,
+        rank,
         wins: entry.wins,
         losses: entry.losses,
         gradeLabel: entry.gradeLabel,

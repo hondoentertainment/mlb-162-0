@@ -61,6 +61,10 @@ export function parseId(value: unknown): string | null {
 }
 
 /** Best record first; ties go to whoever posted first. */
+export function compareEntries(a: BoardEntry, b: BoardEntry): number {
+  return b.wins - a.wins || a.createdAt.localeCompare(b.createdAt);
+}
+
 export async function readTopEntries(prefix: string, limit: number): Promise<BoardEntry[]> {
   const { blobs } = await list({ prefix, limit: 1000 });
   const entries = await Promise.all(
@@ -75,18 +79,42 @@ export async function readTopEntries(prefix: string, limit: number): Promise<Boa
   );
   return entries
     .filter((e): e is BoardEntry => !!e)
-    .sort((a, b) => b.wins - a.wins || a.createdAt.localeCompare(b.createdAt))
+    .sort(compareEntries)
     .slice(0, limit);
 }
 
+function pathFor(prefix: string, id: string): string {
+  return `${prefix}id/${id}.json`;
+}
+
 /** One blob per entry, so concurrent submissions cannot overwrite one another. */
-export async function writeEntry(prefix: string, entry: BoardEntry): Promise<void> {
-  await put(`${prefix}id/${entry.id}.json`, JSON.stringify(entry), {
+export async function writeEntry(
+  prefix: string,
+  entry: BoardEntry,
+  { allowOverwrite = true } = {},
+): Promise<void> {
+  await put(pathFor(prefix, entry.id), JSON.stringify(entry), {
     access: 'public',
     addRandomSuffix: false,
-    allowOverwrite: true,
+    allowOverwrite,
     contentType: 'application/json',
   });
+}
+
+/**
+ * Stores the entry unless this id already has one, and returns whichever
+ * stands. Storage itself refuses the second write, so this holds even when two
+ * requests arrive together.
+ */
+export async function writeFirstEntry(prefix: string, entry: BoardEntry): Promise<BoardEntry> {
+  try {
+    await writeEntry(prefix, entry, { allowOverwrite: false });
+    return entry;
+  } catch (err) {
+    const [existing] = await readTopEntries(pathFor(prefix, entry.id), 1);
+    if (existing) return existing;
+    throw err;
+  }
 }
 
 export function entryFromRun(

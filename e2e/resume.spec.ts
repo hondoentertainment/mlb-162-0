@@ -82,6 +82,21 @@ test.describe('Daily posting', () => {
     await expect(page.getByTestId('result')).toContainText('Global daily rank: #4');
     await expect(page.getByTestId('board-status')).toHaveCount(0);
   });
+
+  test('updates the result when the connection returns by itself', async ({ page }) => {
+    let up = false;
+    await page.route('**/api/daily*', (route) =>
+      up ? route.fulfill({ json: { ok: true, rank: 2 } }) : route.abort('internetdisconnected'),
+    );
+    await openApp(page);
+    await page.getByTestId('mode-daily').click();
+    await playFullDraft(page);
+    await expect(page.getByTestId('board-retry')).toBeVisible();
+
+    up = true;
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await expect(page.getByTestId('result')).toContainText('Global daily rank: #2');
+  });
 });
 
 test.describe('hindsight', () => {
