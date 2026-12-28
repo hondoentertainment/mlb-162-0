@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POSITIONS } from '../config/constants';
+import { previousUtcDateKey } from './career';
 import { utcDateKey } from './dailySeed';
-import { loadPendingDaily, postDaily, savePendingDaily } from './pendingDaily';
+import { flushPendingDaily, loadPendingDailies, postDaily, savePendingDaily } from './pendingDaily';
 
 const pending = {
   dateKey: utcDateKey(),
@@ -22,7 +23,7 @@ describe('pending Daily', () => {
   it('clears once the board accepts it', async () => {
     respond(200, { rank: 3 });
     expect(await postDaily(pending)).toEqual({ status: 'posted', rank: 3 });
-    expect(loadPendingDaily()).toBeNull();
+    expect(loadPendingDailies()).toEqual([]);
   });
 
   it('waits when offline or the server is failing', async () => {
@@ -30,17 +31,30 @@ describe('pending Daily', () => {
     expect(await postDaily(pending)).toEqual({ status: 'waiting' });
     respond(503, { error: 'not configured' });
     expect(await postDaily(pending)).toEqual({ status: 'waiting' });
-    expect(loadPendingDaily()).toEqual(pending);
+    expect(loadPendingDailies()).toEqual([pending]);
   });
 
   it('gives up on a run the server rejects', async () => {
     respond(400, { error: 'Run rejected' });
     expect(await postDaily(pending)).toEqual({ status: 'rejected' });
-    expect(loadPendingDaily()).toBeNull();
+    expect(loadPendingDailies()).toEqual([]);
+  });
+
+  it('keeps yesterday’s run when today’s is added, and sends both', async () => {
+    const yesterday = { ...pending, dateKey: previousUtcDateKey(pending.dateKey) };
+    savePendingDaily(yesterday);
+    expect(loadPendingDailies()).toEqual([pending, yesterday]);
+
+    respond(200, { rank: 1 });
+    await postDaily(pending);
+    expect(loadPendingDailies()).toEqual([yesterday]);
+    await flushPendingDaily();
+    expect(loadPendingDailies()).toEqual([]);
   });
 
   it('drops a run whose board has closed', () => {
+    localStorage.clear();
     savePendingDaily({ ...pending, dateKey: '2020-01-01' });
-    expect(loadPendingDaily()).toBeNull();
+    expect(loadPendingDailies()).toEqual([]);
   });
 });

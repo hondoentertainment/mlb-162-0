@@ -29,7 +29,7 @@ import { canUndoLastPick } from '../game/draftRules';
 import { tryAddLeaderboardEntry } from '../game/leaderboard';
 import {
   flushPendingDaily,
-  loadPendingDaily,
+  loadPendingDailies,
   postDaily,
   savePendingDaily,
   type PendingDaily,
@@ -238,9 +238,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const retryDaily = useCallback(() => {
-    const pending = loadPendingDaily();
+    const pending = loadPendingDailies().find((p) => p.dateKey === state.dateKey);
     if (pending) void sendDaily(pending);
-  }, [sendDaily]);
+  }, [sendDaily, state.dateKey]);
 
   /**
    * Records the season on this device and shows it straight away. The online

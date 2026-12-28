@@ -31,7 +31,14 @@ export function Home() {
   const today = utcDateKey();
   const savedDaily = loadDraft('daily');
   const dailyRound = !dailyDone && savedDaily?.dateKey === today ? roundOf(savedDaily) : null;
-  const [savedOpen, setSavedOpen] = useState(() => loadDraft('open'));
+  // Today's Daily resumes from its own button. Yesterday's board is still open,
+  // so an unfinished one gets a card beside any other unfinished draft.
+  const [resumable, setResumable] = useState(() =>
+    (['daily', 'open'] as const).flatMap((slot) => {
+      const draft = loadDraft(slot);
+      return draft && draft.dateKey !== today ? [{ slot, draft }] : [];
+    }),
+  );
   const career = loadCareer();
   const streak = displayDailyStreak(career);
   const [challengeCode, setChallengeCode] = useState('');
@@ -111,37 +118,41 @@ export function Home() {
         </p>
       )}
 
-      {savedOpen && (
-        <div className="panel resume-card" data-testid="resume-card">
+      {resumable.map(({ slot, draft }) => (
+        <div key={slot} className="panel resume-card" data-testid={`resume-card-${slot}`}>
           <p>
-            <strong>{MODE_LABELS[savedOpen.mode]} draft in progress</strong>
+            <strong>
+              {slot === 'daily' ? 'Yesterday’s Daily' : `${MODE_LABELS[draft.mode]} draft`} in
+              progress
+            </strong>
             <span>
-              Round {roundOf(savedOpen)} of {ROUNDS}
+              Round {roundOf(draft)} of {ROUNDS}
+              {slot === 'daily' && '. Starting today’s Daily replaces it.'}
             </span>
           </p>
           <div className="btn-row">
             <button
               type="button"
               className="btn btn-primary"
-              data-testid="resume-draft"
-              onClick={() => resumeDraft('open')}
+              data-testid={`resume-${slot}`}
+              onClick={() => resumeDraft(slot)}
             >
               Resume
             </button>
             <button
               type="button"
               className="btn btn-ghost"
-              data-testid="discard-draft"
+              data-testid={`discard-${slot}`}
               onClick={() => {
-                clearDraft('open');
-                setSavedOpen(null);
+                clearDraft(slot);
+                setResumable((cards) => cards.filter((card) => card.slot !== slot));
               }}
             >
               Discard
             </button>
           </div>
         </div>
-      )}
+      ))}
 
       <DailyHistoryStrip compact />
       <InstallTip />

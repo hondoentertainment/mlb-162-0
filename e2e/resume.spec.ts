@@ -11,15 +11,15 @@ test.describe('unfinished drafts', () => {
     const spin = await page.getByTestId('spin-result').innerText();
 
     await page.reload();
-    await expect(page.getByTestId('resume-card')).toContainText('Round 2 of 9');
-    await page.getByTestId('resume-draft').click();
+    await expect(page.getByTestId('resume-card-open')).toContainText('Round 2 of 9');
+    await page.getByTestId('resume-open').click();
     await expect(page.getByTestId('spin-result')).toHaveText(spin);
     await expect(page.locator('[data-testid^="slot-"][data-filled="true"]')).toHaveCount(1);
 
     await draftOnePick(page);
     await playFullDraft(page, 7);
     await page.getByTestId('result-home').click();
-    await expect(page.getByTestId('resume-card')).toHaveCount(0);
+    await expect(page.getByTestId('resume-card-open')).toHaveCount(0);
   });
 
   test('a saved draft can be discarded', async ({ page }) => {
@@ -27,11 +27,11 @@ test.describe('unfinished drafts', () => {
     await page.getByTestId('mode-classic').click();
     await spinAndWait(page);
     await page.getByTestId('quit').click();
-    await page.getByTestId('discard-draft').click();
-    await expect(page.getByTestId('resume-card')).toHaveCount(0);
+    await page.getByTestId('discard-open').click();
+    await expect(page.getByTestId('resume-card-open')).toHaveCount(0);
     await page.reload();
     await expect(page.getByTestId('home')).toBeVisible();
-    await expect(page.getByTestId('resume-card')).toHaveCount(0);
+    await expect(page.getByTestId('resume-card-open')).toHaveCount(0);
   });
 
   test('a refresh does not hand out a second Daily', async ({ page }) => {
@@ -46,6 +46,20 @@ test.describe('unfinished drafts', () => {
     await expect(page.getByTestId('round-meta')).toContainText('Round 2 of 9');
     await expect(page.locator('[data-testid^="slot-"][data-filled="true"]')).toHaveCount(1);
   });
+});
+
+test('a Daily left unfinished at midnight UTC can still be finished', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-05-02T23:50:00Z'));
+  await openApp(page);
+  await page.getByTestId('mode-daily').click();
+  await spinAndWait(page);
+  await draftOnePick(page);
+
+  await page.clock.setFixedTime(new Date('2026-05-03T00:10:00Z'));
+  await page.reload();
+  await expect(page.getByTestId('resume-card-daily')).toContainText('Round 2 of 9');
+  await page.getByTestId('resume-daily').click();
+  await expect(page.getByTestId('round-meta')).toContainText('Round 2 of 9');
 });
 
 test.describe('Daily posting', () => {

@@ -9,6 +9,7 @@ import { parsePicks, type SubmittedPick } from './submittedPick.js';
 /**
  * A finished Daily that the global board has not confirmed. It stays here until
  * the server accepts or rejects it, so going offline does not cost the score.
+ * Yesterday's board is still open, so two days can be waiting at once.
  */
 export interface PendingDaily {
   dateKey: string;
@@ -20,21 +21,35 @@ export type DailyPostResult =
   | { status: 'waiting' }
   | { status: 'rejected' };
 
-export function savePendingDaily(pending: PendingDaily): void {
-  writeStorage(STORAGE_KEYS.pendingDaily, JSON.stringify(pending));
+/** Every waiting run whose board is still open. */
+export function loadPendingDailies(today = utcDateKey()): PendingDaily[] {
+  let stored: unknown;
+  try {
+    stored = JSON.parse(readStorage(STORAGE_KEYS.pendingDaily) ?? '[]');
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(stored)) return [];
+  const open = [today, previousUtcDateKey(today)];
+  return stored.flatMap((raw: Partial<PendingDaily> | null) => {
+    const picks = parsePicks(raw?.picks);
+    return raw?.dateKey && picks && open.includes(raw.dateKey)
+      ? [{ dateKey: raw.dateKey, picks }]
+      : [];
+  });
 }
 
-export function loadPendingDaily(today = utcDateKey()): PendingDaily | null {
-  try {
-    const raw = JSON.parse(readStorage(STORAGE_KEYS.pendingDaily) ?? 'null') as PendingDaily | null;
-    const picks = parsePicks(raw?.picks);
-    if (!raw || !picks) return null;
-    // The board has closed for anything older than yesterday.
-    if (raw.dateKey !== today && raw.dateKey !== previousUtcDateKey(today)) return null;
-    return { dateKey: raw.dateKey, picks };
-  } catch {
-    return null;
-  }
+function withoutDay(dateKey: string): PendingDaily[] {
+  return loadPendingDailies().filter((p) => p.dateKey !== dateKey);
+}
+
+function store(pending: PendingDaily[]): void {
+  if (pending.length) writeStorage(STORAGE_KEYS.pendingDaily, JSON.stringify(pending));
+  else removeStorage(STORAGE_KEYS.pendingDaily);
+}
+
+export function savePendingDaily(pending: PendingDaily): void {
+  store([...withoutDay(pending.dateKey), pending]);
 }
 
 export async function postDaily(pending: PendingDaily): Promise<DailyPostResult> {
@@ -43,13 +58,11 @@ export async function postDaily(pending: PendingDaily): Promise<DailyPostResult>
     displayName: loadDisplayName() || undefined,
   });
   if (sent.error && sent.retryable) return { status: 'waiting' };
-  // Only clear what was sent: a newer day may have been queued meanwhile.
-  if (loadPendingDaily()?.dateKey === pending.dateKey) removeStorage(STORAGE_KEYS.pendingDaily);
+  store(withoutDay(pending.dateKey));
   return sent.error ? { status: 'rejected' } : { status: 'posted', rank: sent.rank ?? null };
 }
 
 /** Sends anything left over from an earlier visit. */
 export async function flushPendingDaily(): Promise<void> {
-  const pending = loadPendingDaily();
-  if (pending) await postDaily(pending);
+  for (const pending of loadPendingDailies()) await postDaily(pending);
 }
