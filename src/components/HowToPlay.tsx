@@ -44,7 +44,15 @@ export function HowToPlay() {
       <p>
         Every finished season breaks down where the wins came from: each slot is scored against
         your roster average, so you can see which picks carried the year and which dragged it
-        down.
+        down. It also shows the best nine we can find in the spins you were dealt. In Challenge
+        you see only its record, because codes get replayed. About one draft in ten has a perfect
+        season in it.
+      </p>
+
+      <h3>Leaving mid-draft</h3>
+      <p>
+        An unfinished draft is kept on this device. Home offers to resume it, and an unfinished
+        Daily picks up where you left off.
       </p>
 
       <h3>Modes</h3>
@@ -53,7 +61,7 @@ export function HowToPlay() {
           <strong>Classic</strong> — stats visible (AVG/OBP/SLG or ERA/WHIP/K9), tiers, HOF badges.
         </li>
         <li>
-          <strong>Diamond IQ</strong> — stats hidden. Draft from memory.
+          <strong>Diamond IQ</strong> — stats, tiers, and HOF badges hidden. Draft from memory.
         </li>
         <li>
           <strong>Salary Cap</strong> — {formatSalary(SALARY_CAP_M)} budget. Tier and HOF drive
@@ -110,8 +118,8 @@ export function HowToPlay() {
       </ul>
       <p>Balance beats one superstar and empty slots. Incomplete rosters are capped hard.</p>
       <p>
-        Batting and pitching lines use Baseball Databank (Lahman) franchise-decade totals when a
-        name matches. Unmatched fill players stay marked “approx.” Search the pool in Encyclopedia
+        Batting and pitching lines are franchise-decade totals from the SABR Lahman Baseball
+        Database, through the 2025 season. Search the pool in Encyclopedia
         — hide stats there to practice Diamond IQ.
       </p>
     </section>

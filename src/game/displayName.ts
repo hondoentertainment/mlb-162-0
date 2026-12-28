@@ -1,4 +1,5 @@
-import { STORAGE_KEYS } from '../config/constants';
+import { writeStorage } from './storage.js';
+import { STORAGE_KEYS } from '../config/constants.js';
 
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 .'-]{0,18}[A-Za-z0-9]?$/;
 
@@ -22,6 +23,6 @@ export function loadDisplayName(): string {
 export function saveDisplayName(raw: string): string | null {
   const name = sanitizeDisplayName(raw);
   if (!name) return null;
-  localStorage.setItem(STORAGE_KEYS.displayName, name);
+  writeStorage(STORAGE_KEYS.displayName, name);
   return name;
 }

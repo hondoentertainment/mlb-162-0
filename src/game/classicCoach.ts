@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from '../config/constants';
+import { STORAGE_KEYS } from '../config/constants.js';
 
 export function shouldShowClassicCoach(): boolean {
   if (typeof window !== 'undefined' && window.__E2E__) return false;

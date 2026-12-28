@@ -3,8 +3,12 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.api.tsbuildinfo",
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
+
+    /* Vercel runs these files as plain Node ES modules without bundling them, so
+       every relative import needs its .js extension. nodenext makes a missing one
+       a build error instead of a crash on the first request. */
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
     "types": ["node"],
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
@@ -18,5 +22,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["api", "src/game", "src/config", "src/data", "src/types"],
-  "exclude": ["src/**/*.test.ts"]
+  "exclude": ["src/**/*.test.ts", "api/**/*.test.ts"]
 }

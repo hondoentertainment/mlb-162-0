@@ -1,8 +1,9 @@
-import type { DailyRecord } from '../types/game';
-import { STORAGE_KEYS } from '../config/constants';
-import { utcDateKey } from './dailySeed';
+import { writeStorage } from './storage.js';
+import type { DailyRecord } from '../types/game.js';
+import { STORAGE_KEYS } from '../config/constants.js';
+import { utcDateKey } from './dailySeed.js';
 
-export { dailyRng, dailySeed, utcDateKey } from './dailySeed';
+export { dailyRng, dailySeed, utcDateKey } from './dailySeed.js';
 
 export function loadDailyRecord(): DailyRecord | null {
   try {
@@ -15,7 +16,7 @@ export function loadDailyRecord(): DailyRecord | null {
 }
 
 export function saveDailyRecord(record: DailyRecord): void {
-  localStorage.setItem(STORAGE_KEYS.daily, JSON.stringify(record));
+  writeStorage(STORAGE_KEYS.daily, JSON.stringify(record));
 }
 
 export function isDailyCompletedToday(): boolean {

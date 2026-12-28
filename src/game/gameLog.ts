@@ -1,4 +1,4 @@
-import { GAME_LOG_MAX, STORAGE_KEYS, type GameMode } from '../config/constants';
+import { GAME_LOG_MAX, STORAGE_KEYS, type GameMode } from '../config/constants.js';
 
 export interface GameRecord {
   id: string;

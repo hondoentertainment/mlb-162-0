@@ -1,5 +1,5 @@
-import type { Decade } from '../config/constants';
-import type { Franchise } from '../types/game';
+import type { Decade } from '../config/constants.js';
+import type { Franchise } from '../types/game.js';
 
 const ALL: Decade[] = [
   '1950s',

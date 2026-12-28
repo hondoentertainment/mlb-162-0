@@ -1,6 +1,6 @@
-import { POSITIONS, SEASON_GAMES, type Position } from '../config/constants';
-import type { Player, RosterSlot, SeasonResult, SlotContribution } from '../types/game';
-import { gradeForWins, scoreFromWins } from './grades';
+import { POSITIONS, SEASON_GAMES, type Position } from '../config/constants.js';
+import type { Player, RosterSlot, SeasonResult, SlotContribution } from '../types/game.js';
+import { gradeForWins, scoreFromWins } from './grades.js';
 
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -35,6 +35,31 @@ export function playerRating(player: Player, position: Position): number {
   return clamp(base * fit, 0, 1);
 }
 
+/** Season strength each Hall of Famer or tier-5 star adds on top of his line. */
+export const LEGEND_BONUS = 0.014;
+
+export function isLegend(player: Player): boolean {
+  return player.tier >= 5 || player.hof;
+}
+
+/**
+ * Season strength → wins, joined by straight lines.
+ *
+ * Set from simulated drafts (see calibration.test.ts), because strength is an
+ * average over nine slots and real drafts never get near 1. The best nine that
+ * a random set of spins offers lands around 0.61, and above 0.675 in roughly
+ * one set in ten. Those are the drafts where 162-0 is on the board.
+ */
+const WIN_CURVE: readonly (readonly [strength: number, wins: number])[] = [
+  [0, 20],
+  [0.2, 45],
+  [0.35, 65],
+  [0.45, 85],
+  [0.51, 100],
+  [0.61, 140],
+  [0.675, SEASON_GAMES],
+];
+
 function winsFromStrength(strength: number, filled: number): number {
   // Incomplete roster hard-caps wins
   if (filled < POSITIONS.length) {
@@ -43,24 +68,12 @@ function winsFromStrength(strength: number, filled: number): number {
     return clamp(Math.round(raw - penalty), 0, 120);
   }
 
-  // Non-linear curve: mid ~80-95, elite 130-155, perfection rare but reachable
-  const t = clamp(strength, 0, 1);
-  let wins: number;
-  if (t < 0.45) {
-    wins = 45 + (t / 0.45) * 38;
-  } else if (t < 0.65) {
-    wins = 83 + ((t - 0.45) / 0.2) * 27;
-  } else if (t < 0.8) {
-    wins = 110 + ((t - 0.65) / 0.15) * 28;
-  } else if (t < 0.88) {
-    wins = 138 + ((t - 0.8) / 0.08) * 14;
-  } else if (t < 0.93) {
-    wins = 152 + ((t - 0.88) / 0.05) * 8;
-  } else {
-    wins = 160 + ((t - 0.93) / 0.07) * 2;
+  for (let i = 1; i < WIN_CURVE.length; i++) {
+    const [s0, w0] = WIN_CURVE[i - 1]!;
+    const [s1, w1] = WIN_CURVE[i]!;
+    if (strength < s1) return Math.round(w0 + ((strength - s0) / (s1 - s0)) * (w1 - w0));
   }
-
-  return clamp(Math.round(wins), 0, SEASON_GAMES);
+  return SEASON_GAMES;
 }
 
 export function simulateSeason(roster: RosterSlot[]): SeasonResult {
@@ -82,16 +95,10 @@ export function simulateSeason(roster: RosterSlot[]): SeasonResult {
   const min = filledRatings.length ? Math.min(...filledRatings) : 0;
   const max = filledRatings.length ? Math.max(...filledRatings) : 0;
   const balance = filledRatings.length ? 1 - (max - min) * 0.35 : 0;
-  const legendCount = ratings.filter(
-    (r) => r.player && (r.player.tier >= 5 || r.player.hof),
-  ).length;
-  const legendBonus = legendCount * 0.014;
+  const legendCount = ratings.filter((r) => r.player && isLegend(r.player)).length;
+  const legendBonus = legendCount * LEGEND_BONUS;
 
-  let strength = clamp(mean * 0.8 + min * 0.08 + balance * 0.04 + legendBonus, 0, 1);
-  // Historic across-the-board legends can push into perfection territory
-  if (filled === POSITIONS.length && mean >= 0.78 && min >= 0.68 && legendCount >= 7) {
-    strength = clamp(strength + 0.05, 0, 1);
-  }
+  const strength = clamp(mean * 0.8 + min * 0.08 + balance * 0.04 + legendBonus, 0, 1);
   const wins = winsFromStrength(strength, filled);
   const losses = SEASON_GAMES - wins;
   const grade = gradeForWins(wins);
@@ -106,7 +113,7 @@ export function simulateSeason(roster: RosterSlot[]): SeasonResult {
   if (best?.player) {
     strengths.push(`Best pick: ${best.player.name} at ${best.position}`);
   }
-  if (mean >= 0.78) strengths.push('Elite overall production');
+  if (mean >= 0.65) strengths.push('Elite overall production');
   if (balance >= 0.9) strengths.push('Balanced across the diamond');
   if (ratings.some((r) => r.position === 'SP' && r.rating >= 0.85)) {
     strengths.push('Ace-level starting pitching');

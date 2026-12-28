@@ -229,6 +229,7 @@ export function Draft() {
               players={spinPlayers}
               roster={state.roster}
               showStats={state.showStats}
+              showRatings={state.mode !== 'diamondiq'}
               salaryMode={state.mode === 'salary'}
               salaryRemaining={salaryRemaining}
               onPick={pickPlayer}

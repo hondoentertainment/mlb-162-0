@@ -1,4 +1,4 @@
-import { hashString, mulberry32 } from './rng';
+import { hashString, mulberry32 } from './rng.js';
 
 /**
  * Pure daily-seed helpers. Kept free of browser storage so server-side

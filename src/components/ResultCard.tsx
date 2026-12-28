@@ -2,36 +2,17 @@ import { useState } from 'react';
 import { ACHIEVEMENT_BY_ID } from '../game/achievements';
 import { shouldCelebrate } from '../game/celebrate';
 import { challengeShareUrl } from '../game/challenge';
+import { buildShareText } from '../game/shareText';
 import { useGame } from '../state/gameStore';
 import { Confetti } from './Confetti';
 import { ContributionChart } from './ContributionChart';
+import { HindsightPanel } from './HindsightPanel';
 import { RematchBoard } from './RematchBoard';
 import { RosterBoard } from './RosterBoard';
 import { ShareCard } from './ShareCard';
 
-function buildShareText(
-  wins: number,
-  losses: number,
-  grade: string,
-  mode: string,
-  names: string[],
-  challengeCode?: string | null,
-): string {
-  const lines = [
-    `162-0 · ${wins}-${losses} · ${grade}`,
-    `Mode: ${mode}`,
-    names.join(' · '),
-  ];
-  if (challengeCode) {
-    lines.push(`Challenge code: ${challengeCode}`);
-    lines.push(challengeShareUrl(challengeCode));
-  }
-  lines.push('Can you go 162-0?');
-  return lines.join('\n');
-}
-
 export function ResultCard() {
-  const { state, goHome, startGame, modeLabel, setScreen } = useGame();
+  const { state, goHome, startGame, retryDaily, modeLabel, setScreen } = useGame();
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const result = state.result;
@@ -39,14 +20,13 @@ export function ResultCard() {
 
   const celebrate = shouldCelebrate(result.gradeId);
   const names = state.roster.map((s) => s.player?.name ?? '—');
-  const share = buildShareText(
-    result.wins,
-    result.losses,
-    result.gradeLabel,
+  const share = buildShareText({
+    result,
     modeLabel,
-    names,
-    state.challengeCode,
-  );
+    rosterNames: names,
+    dateKey: state.dateKey,
+    challengeCode: state.challengeCode,
+  });
 
   const copy = async () => {
     try {
@@ -95,6 +75,32 @@ export function ResultCard() {
         {state.dailyRank != null && (
           <p className="toast">Global daily rank: #{state.dailyRank}</p>
         )}
+        {state.mode === 'daily' && state.boardStatus === 'sending' && (
+          <p className="round-meta" data-testid="board-status">
+            Posting to the global board…
+          </p>
+        )}
+        {state.mode === 'daily' && state.boardStatus === 'waiting' && (
+          <div data-testid="board-status">
+            <p className="round-meta">
+              Your score is saved here but has not reached the global board. It will be sent again
+              next time you open the game, until the day after this Daily.
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              data-testid="board-retry"
+              onClick={retryDaily}
+            >
+              Try again now
+            </button>
+          </div>
+        )}
+        {state.boardStatus === 'rejected' && (
+          <p className="round-meta" data-testid="board-status">
+            This season is saved on this device, but it did not post to the shared board.
+          </p>
+        )}
         {state.challengeCode && (
           <p className="toast" data-testid="result-challenge-code">
             Challenge code: {state.challengeCode}
@@ -137,10 +143,22 @@ export function ResultCard() {
 
       <ContributionChart contributions={result.contributions} />
 
+      {state.mode !== 'salary' && (
+        <HindsightPanel
+          spins={state.spins}
+          roster={state.roster}
+          wins={result.wins}
+          hideNames={state.mode === 'challenge'}
+        />
+      )}
+
       <p className="section-label">Roster</p>
       <RosterBoard roster={state.roster} />
 
-      {state.challengeCode && <RematchBoard code={state.challengeCode} />}
+      {/* Wait for the post, so your own run is on the board when it loads. */}
+      {state.challengeCode && state.boardStatus !== 'sending' && (
+        <RematchBoard code={state.challengeCode} />
+      )}
 
       <div className="panel" style={{ marginTop: '1.5rem' }}>
         <p className="section-label">Share card</p>

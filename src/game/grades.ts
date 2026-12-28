@@ -1,4 +1,4 @@
-import { GRADE_BANDS, type GradeId } from '../config/constants';
+import { GRADE_BANDS, type GradeId } from '../config/constants.js';
 
 export function gradeForWins(wins: number): { id: GradeId; label: string } {
   for (const band of GRADE_BANDS) {

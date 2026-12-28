@@ -1,4 +1,4 @@
-import type { GameMode } from '../config/constants';
+import type { GameMode } from '../config/constants.js';
 
 /** Daily and Challenge: same spins for everyone, so no skips or extra chances. */
 export function isFairnessMode(mode: GameMode | null): boolean {

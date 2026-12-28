@@ -1,4 +1,5 @@
-import { STORAGE_KEYS } from '../config/constants';
+import { writeStorage } from './storage.js';
+import { STORAGE_KEYS } from '../config/constants.js';
 
 export type InstallTipKind = 'none' | 'install' | 'ios';
 
@@ -27,7 +28,7 @@ export function isInstallTipDismissed(): boolean {
 }
 
 export function dismissInstallTip(): void {
-  localStorage.setItem(STORAGE_KEYS.installTip, '1');
+  writeStorage(STORAGE_KEYS.installTip, '1');
 }
 
 export function installTipKind(input: {

@@ -1,8 +1,7 @@
-import { utcDateKey } from './dailySeed';
-import type { SubmittedPick } from './verifyRun';
+import { utcDateKey } from './dailySeed.js';
+import type { SubmittedPick } from './submittedPick.js';
 
 export interface GlobalDailyEntry {
-  id: string;
   wins: number;
   losses: number;
   gradeLabel: string;
@@ -55,7 +54,7 @@ export async function submitDailyBoard(input: {
   dateKey: string;
   picks: SubmittedPick[];
   displayName?: string;
-}): Promise<{ rank?: number; error?: string }> {
+}): Promise<{ rank?: number; error?: string; retryable?: boolean }> {
   try {
     const res = await fetch('/api/daily', {
       method: 'POST',
@@ -68,9 +67,13 @@ export async function submitDailyBoard(input: {
       }),
     });
     const data = (await res.json()) as { rank?: number | null; error?: string };
-    if (!res.ok) return { error: data.error ?? 'Submit failed' };
+    if (!res.ok) {
+      // A 4xx means this run will never be accepted; 429 and 5xx may clear up.
+      const retryable = res.status === 429 || res.status >= 500;
+      return { error: data.error ?? 'Submit failed', retryable };
+    }
     return { rank: data.rank ?? undefined };
   } catch {
-    return { error: 'Submit failed' };
+    return { error: 'Submit failed', retryable: true };
   }
 }

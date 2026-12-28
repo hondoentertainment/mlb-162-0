@@ -36,7 +36,7 @@ A sticky, shareable baseball IQ game: fast rounds, strong identity, daily ritual
 | PNG share card | Done | Share / download |
 | Deeper player pool | Done | 1,800+ unique names; every franchise-decade fields a starting nine plus bench |
 | Global Daily board | Done | `/api/daily` + Vercel Blob |
-| Salary Cap mode | Done | $175M soft cap |
+| Salary Cap mode | Done | $240M soft cap |
 | One Franchise mode | Done | Lock club, decade spins |
 | PWA install | Done | `vite-plugin-pwa` |
 | Unit tests (Vitest) | Done | Sim, grades, salary, career |
@@ -100,6 +100,17 @@ A sticky, shareable baseball IQ game: fast rounds, strong identity, daily ritual
 | P2 | Native wrappers / store listing | Low | High | Distribution |
 | P3 | Live events / seasonal themes | Low | Medium | Retention campaigns |
 | P4 | Advanced sim (park factors, era adjust) | Low | High | Depth for hardcore fans |
+
+
+### v1.6 — A reachable 162-0
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Rebalanced win curve | Done | 140+ and 162-0 were out of reach in a normal draft; now guarded by a calibration test |
+| Stats through 2025 | Done | Every line sourced; players listed with the wrong club or decade replaced |
+| Best nine in hindsight | Done | Result screen |
+| Draft survives a refresh | Done | Daily continues instead of restarting |
+| Daily posts survive going offline | Done | Kept on the device and sent again |
 
 ---
 

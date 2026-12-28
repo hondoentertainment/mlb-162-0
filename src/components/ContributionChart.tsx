@@ -11,7 +11,7 @@ export function ContributionChart({ contributions }: { contributions: SlotContri
   const ranked = [...contributions].sort((a, b) => b.rating - a.rating);
 
   return (
-    <div className="panel" data-testid="contributions">
+    <div className="panel result-panel" data-testid="contributions">
       <p className="section-label">Where the wins came from</p>
       <p className="round-meta" style={{ marginBottom: 'var(--space-4)' }}>
         Each slot scored against your roster average.

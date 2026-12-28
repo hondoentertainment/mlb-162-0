@@ -62,9 +62,9 @@ export async function draftOnePick(page: Page) {
   throw new Error('Exhausted redraw attempts');
 }
 
-/** Complete a full 9-round draft by spinning and taking a legal pick each round */
-export async function playFullDraft(page: Page) {
-  for (let round = 0; round < 9; round++) {
+/** Finish a draft by spinning and taking a legal pick for each round left */
+export async function playFullDraft(page: Page, rounds = 9) {
+  for (let round = 0; round < rounds; round++) {
     const onResult = await page.getByTestId('result').isVisible().catch(() => false);
     if (onResult) break;
 

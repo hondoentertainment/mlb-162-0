@@ -1,4 +1,4 @@
-import { POSITIONS, type GradeId, type Position } from '../config/constants';
+import { POSITIONS, type GradeId, type Position } from '../config/constants.js';
 
 export interface ShareCardInput {
   wins: number;

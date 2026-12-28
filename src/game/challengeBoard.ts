@@ -1,7 +1,6 @@
-import type { SubmittedPick } from './verifyRun';
+import type { SubmittedPick } from './submittedPick.js';
 
 export interface ChallengeBoardEntry {
-  id: string;
   wins: number;
   losses: number;
   gradeLabel: string;

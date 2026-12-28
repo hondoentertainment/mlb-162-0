@@ -1,6 +1,7 @@
-import { STORAGE_KEYS, type GameMode, type GradeId } from '../config/constants';
-import type { Player, SeasonResult } from '../types/game';
-import type { CareerStats } from './career';
+import { writeStorage } from './storage.js';
+import { STORAGE_KEYS, type GameMode, type GradeId } from '../config/constants.js';
+import type { Player, SeasonResult } from '../types/game.js';
+import type { CareerStats } from './career.js';
 
 export type AchievementId =
   | 'first_season'
@@ -126,7 +127,7 @@ export function loadAchievements(): UnlockedMap {
 }
 
 export function saveAchievements(map: UnlockedMap): void {
-  localStorage.setItem(STORAGE_KEYS.achievements, JSON.stringify(map));
+  writeStorage(STORAGE_KEYS.achievements, JSON.stringify(map));
 }
 
 const GRADE_RANK: Record<GradeId, number> = {
