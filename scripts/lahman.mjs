@@ -1,6 +1,8 @@
 /**
  * Overlay Chadwick/Lahman season lines onto the generated player catalog.
- * Source: https://github.com/chadwickbureau/baseballdatabank (CC BY-SA 4.0)
+ * Source: SABR Lahman Baseball Database, 1871–2025 release (CC BY-SA 3.0),
+ * read from an unedited CSV mirror pinned to one commit so that regenerating
+ * the pool always gives the same players.
  */
 
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -8,12 +10,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const CACHE = join(__dirname, '.cache');
+const CACHE = join(__dirname, '.cache', 'lahman-2025');
 
 const DATABANK_MIRRORS = [
-  'https://raw.githubusercontent.com/cbwinslow/baseballdatabank/master/core',
-  'https://raw.githubusercontent.com/keberwein/baseballdatabank/master/core',
-  'https://raw.githubusercontent.com/chadwickbureau/baseballdatabank/master/core',
+  'https://raw.githubusercontent.com/cbwinslow/lahman-database-csv/0377e0b8d3f1b8f6710cc4faee7d842d0e81f344/data',
 ];
 
 /** Lahman franchID → our franchise id */
@@ -67,13 +67,41 @@ export function parsePersonName(full) {
   return { first: normalizeName(first), last: normalizeName(last) };
 }
 
+/** Catalog names that differ from the first name Lahman files a player under. */
+const NAME_ALIASES = {
+  'Javy Baez': 'Javier Baez',
+  'Goose Gossage': 'Rich Gossage',
+};
+
+/**
+ * Every first/last split of a name, so surnames of more than one word
+ * (Van Slyke, De La Cruz, Lo Duca) can match.
+ */
+export function nameSplits(full) {
+  const parts = String(NAME_ALIASES[full] ?? full)
+    .trim()
+    .replace(/\./g, '')
+    .replace(/\s+(Jr|Sr|II|III|IV)$/i, '')
+    .split(/\s+/)
+    .filter(Boolean);
+  const splits = [];
+  for (let i = parts.length - 1; i >= 1; i--) {
+    splits.push({
+      first: normalizeName(parts.slice(0, i).join(' ')),
+      last: normalizeName(parts.slice(i).join(' ')),
+    });
+  }
+  return splits;
+}
+
 export function decadeYearRange(decade) {
   const start = Number(String(decade).slice(0, 4));
   return { start, end: start + 9 };
 }
 
 export function parseCsv(text) {
-  const lines = text.split(/\r?\n/).filter((line) => line.length);
+  // SABR's People and Teams files start with a byte-order mark.
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.length);
   if (!lines.length) return [];
   const headers = splitCsvLine(lines[0]);
   return lines.slice(1).map((line) => {
@@ -254,45 +282,52 @@ export async function enrichPlayers(players) {
   let matched = 0;
   for (const player of players) {
     player.statsSource = 'approx';
-    const { first, last } = parsePersonName(player.name);
-    const candidates = (byLast.get(last) ?? []).filter((c) => {
-      if (!careerOverlapsDecade(c, player.decade)) return false;
-      return (
-        c._first === first ||
-        c._given.startsWith(first) ||
-        first.startsWith(c._first) ||
-        (first.length >= 2 && c._first.startsWith(first))
-      );
-    });
+    const candidates = nameSplits(player.name).flatMap(({ first, last }) =>
+      (byLast.get(last) ?? []).filter((c) => {
+        if (!careerOverlapsDecade(c, player.decade)) return false;
+        return (
+          c._first === first ||
+          c._given.startsWith(first) ||
+          first.startsWith(c._first) ||
+          (first.length >= 2 && c._first.startsWith(first))
+        );
+      }),
+    );
     if (!candidates.length) continue;
 
     const { start, end } = decadeYearRange(player.decade);
+    const inWindow = (rows) =>
+      (rows ?? []).filter((r) => {
+        const year = num(r.yearID);
+        if (year < start || year > end) return false;
+        return ourTeam(r.yearID, r.teamID) === player.franchiseId;
+      });
     const isPitcher = Boolean(player.pitching);
     let best = null;
     let bestWeight = -1;
 
     for (const cand of candidates) {
-      const rows = (isPitcher ? pitByPlayer.get(cand.playerID) : batByPlayer.get(cand.playerID)) ?? [];
-      const inWindow = rows.filter((r) => {
-        const year = num(r.yearID);
-        if (year < start || year > end) return false;
-        return ourTeam(r.yearID, r.teamID) === player.franchiseId;
-      });
-      if (!inWindow.length) continue;
+      const rows = inWindow((isPitcher ? pitByPlayer : batByPlayer).get(cand.playerID));
+      if (!rows.length) continue;
       const weight = isPitcher
-        ? inWindow.reduce((s, r) => s + num(r.IPouts), 0)
-        : inWindow.reduce((s, r) => s + num(r.AB) + num(r.BB), 0);
+        ? rows.reduce((s, r) => s + num(r.IPouts), 0)
+        : rows.reduce((s, r) => s + num(r.AB) + num(r.BB), 0);
       if (weight > bestWeight) {
         bestWeight = weight;
-        best = { cand, inWindow };
+        best = { cand, rows };
       }
     }
 
     if (!best) continue;
-    const line = isPitcher ? pitchingLine(best.inWindow) : battingLine(best.inWindow);
+    const line = isPitcher ? pitchingLine(best.rows) : battingLine(best.rows);
     if (!line) continue;
     if (isPitcher) player.pitching = line;
     else player.batting = line;
+    // A two-way player can fill a lineup slot too, so he needs his bat as well.
+    if (isPitcher && player.positions.some((pos) => pos !== 'SP')) {
+      const bat = battingLine(inWindow(batByPlayer.get(best.cand.playerID)));
+      if (bat) player.batting = bat;
+    }
     player.statsSource = 'lahman';
     matched++;
   }

@@ -1,8 +1,8 @@
-import { utcDateKey } from './dailySeed';
-import type { SubmittedPick } from './verifyRun';
+import { getOrCreateAttemptId } from './attemptId.js';
+import { utcDateKey } from './dailySeed.js';
+import type { SubmittedPick } from './submittedPick.js';
 
 export interface GlobalDailyEntry {
-  id: string;
   wins: number;
   losses: number;
   gradeLabel: string;
@@ -16,16 +16,7 @@ function attemptIdKey(dateKey: string): string {
 }
 
 export function getOrCreateDailyAttemptId(dateKey = utcDateKey()): string {
-  try {
-    const key = attemptIdKey(dateKey);
-    const existing = localStorage.getItem(key);
-    if (existing) return existing;
-    const id = `d_${dateKey}_${Math.random().toString(36).slice(2, 10)}`;
-    localStorage.setItem(key, id);
-    return id;
-  } catch {
-    return `d_${dateKey}_anon`;
-  }
+  return getOrCreateAttemptId(attemptIdKey(dateKey), `d_${dateKey}`);
 }
 
 export async function fetchDailyBoard(dateKey = utcDateKey()): Promise<{
@@ -55,7 +46,7 @@ export async function submitDailyBoard(input: {
   dateKey: string;
   picks: SubmittedPick[];
   displayName?: string;
-}): Promise<{ rank?: number; error?: string }> {
+}): Promise<{ rank?: number; error?: string; retryable?: boolean }> {
   try {
     const res = await fetch('/api/daily', {
       method: 'POST',
@@ -68,9 +59,13 @@ export async function submitDailyBoard(input: {
       }),
     });
     const data = (await res.json()) as { rank?: number | null; error?: string };
-    if (!res.ok) return { error: data.error ?? 'Submit failed' };
+    if (!res.ok) {
+      // A 4xx means this run will never be accepted; 429 and 5xx may clear up.
+      const retryable = res.status === 429 || res.status >= 500;
+      return { error: data.error ?? 'Submit failed', retryable };
+    }
     return { rank: data.rank ?? undefined };
   } catch {
-    return { error: 'Submit failed' };
+    return { error: 'Submit failed', retryable: true };
   }
 }

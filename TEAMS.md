@@ -142,5 +142,5 @@ In Classic, Daily, or Era Lock you do not pick the club — you hope the reels l
 
 - **Washington** in this game is the Nationals plus Expos history (from 1969). The 1960s Texas card is the second Senators.
 - **Athletics** 1950s is Philadelphia / Kansas City. **Royals** begin in 1969.
-- Approximate batting and pitching lines are marked “approx” in the draft. Tiers and HOF badges are what the sim actually weights.
+- Batting and pitching lines are real franchise-decade totals through 2025. The sim weighs those lines along with tier and HOF status.
 - The pool is generated from `scripts/` catalogs. Re-run `node scripts/generate-players.mjs` after catalog edits; do not hand-edit `src/data/players.ts`.

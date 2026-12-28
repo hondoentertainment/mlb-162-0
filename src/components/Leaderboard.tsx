@@ -26,7 +26,7 @@ function DailyList({
   return (
     <ol className="leaderboard-list">
       {entries.map((e, i) => (
-        <li key={e.id}>
+        <li key={`${e.createdAt}-${i}`}>
           <span>{i + 1}</span>
           <div>
             <strong>

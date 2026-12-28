@@ -1,4 +1,4 @@
-import type { Player } from '../types/game';
+import type { Player } from '../types/game.js';
 
 /**
  * The player table is by far the largest module in the app and is only needed
@@ -33,7 +33,7 @@ export function isPoolLoaded(): boolean {
 
 export async function ensurePool(): Promise<void> {
   if (players) return;
-  loading ??= import('./players')
+  loading ??= import('./players.js')
     .then((mod) => setPool(mod.PLAYERS))
     .catch((err) => {
       loading = null;

@@ -4,7 +4,9 @@ import {
   careerOverlapsDecade,
   decadeYearRange,
   FRANCH_TO_OURS,
+  nameSplits,
   normalizeName,
+  parseCsv,
   parsePersonName,
   pitchingLine,
 } from './lahman.mjs';
@@ -13,6 +15,15 @@ describe('lahman helpers', () => {
   it('normalizes accented names', () => {
     expect(normalizeName('José Ramírez')).toBe('joseramirez');
     expect(parsePersonName('Ken Griffey Jr.')).toEqual({ first: 'ken', last: 'griffey' });
+  });
+
+  it('tries every way to split a longer surname', () => {
+    expect(nameSplits('Andy Van Slyke')).toContainEqual({ first: 'andy', last: 'vanslyke' });
+    expect(nameSplits('Elly De La Cruz')).toContainEqual({ first: 'elly', last: 'delacruz' });
+  });
+
+  it('ignores a byte-order mark before the header row', () => {
+    expect(parseCsv('\uFEFFyearID,teamID\n2025,NYA')).toEqual([{ yearID: '2025', teamID: 'NYA' }]);
   });
 
   it('maps every current club', () => {
@@ -27,7 +38,7 @@ describe('lahman helpers', () => {
       { AB: '200', H: '60', '2B': '10', '3B': '0', HR: '8', BB: '20', HBP: '0', SF: '2' },
     ]);
     expect(line?.avg).toBe(0.3);
-    expect(line?.obp).toBeCloseTo(0.382, 3);
+    expect(line?.obp).toBeCloseTo(0.383, 3);
     expect(line?.slg).toBeCloseTo(0.487, 3);
   });
 

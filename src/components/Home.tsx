@@ -4,8 +4,10 @@ import {
   decodeChallengeSeed,
   parseChallengeFromLocation,
 } from '../game/challenge';
+import { MODE_LABELS, ROUNDS } from '../config/constants';
 import { ensurePool } from '../data/pool';
 import { isDailyCompletedToday, loadDailyRecord, utcDateKey } from '../game/daily';
+import { clearDraft, loadDraft, type SavedDraft } from '../game/savedDraft';
 import { formatSalary, SALARY_CAP_M } from '../game/salary';
 import { useGame } from '../state/gameStore';
 import { DailyHistoryStrip } from './DailyHistory';
@@ -14,15 +16,29 @@ import { InstallTip } from './InstallTip';
 import { RematchBoard } from './RematchBoard';
 import { DecadeChipGrid, FranchiseChipGrid } from './SetupPickers';
 
+function roundOf(draft: SavedDraft): number {
+  return Math.min(draft.picks.length + 1, ROUNDS);
+}
+
 function scrollToId(id: string) {
   document.getElementById(id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 export function Home() {
-  const { startGame, startEraLock, setScreen } = useGame();
+  const { state, startGame, startEraLock, resumeDraft, setScreen } = useGame();
   const dailyDone = isDailyCompletedToday();
   const daily = loadDailyRecord();
   const today = utcDateKey();
+  const savedDaily = loadDraft('daily');
+  const dailyRound = !dailyDone && savedDaily?.dateKey === today ? roundOf(savedDaily) : null;
+  // Today's Daily resumes from its own button. Yesterday's board is still open,
+  // so an unfinished one gets a card beside any other unfinished draft.
+  const [resumable, setResumable] = useState(() =>
+    (['daily', 'open'] as const).flatMap((slot) => {
+      const draft = loadDraft(slot);
+      return draft && draft.dateKey !== today ? [{ slot, draft }] : [];
+    }),
+  );
   const career = loadCareer();
   const streak = displayDailyStreak(career);
   const [challengeCode, setChallengeCode] = useState('');
@@ -96,6 +112,48 @@ export function Home() {
         </p>
       )}
 
+      {state.loadFailed && (
+        <p className="field-error" role="alert" data-testid="load-failed">
+          The player list did not load. Check your connection and pick a mode again.
+        </p>
+      )}
+
+      {resumable.map(({ slot, draft }) => (
+        <div key={slot} className="panel resume-card" data-testid={`resume-card-${slot}`}>
+          <p>
+            <strong>
+              {slot === 'daily' ? 'Yesterday’s Daily' : `${MODE_LABELS[draft.mode]} draft`} in
+              progress
+            </strong>
+            <span>
+              Round {roundOf(draft)} of {ROUNDS}
+              {slot === 'daily' && '. Starting today’s Daily replaces it.'}
+            </span>
+          </p>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-testid={`resume-${slot}`}
+              onClick={() => resumeDraft(slot)}
+            >
+              Resume
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              data-testid={`discard-${slot}`}
+              onClick={() => {
+                clearDraft(slot);
+                setResumable((cards) => cards.filter((card) => card.slot !== slot));
+              }}
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      ))}
+
       <DailyHistoryStrip compact />
       <InstallTip />
 
@@ -111,7 +169,9 @@ export function Home() {
           <p>
             {dailyDone && daily?.dateKey === today
               ? `Done today — ${daily.wins}-${daily.losses} · ${daily.gradeLabel}`
-              : 'Same spins worldwide. No skips. Global board.'}
+              : dailyRound
+                ? `In progress. Pick up at round ${dailyRound} of ${ROUNDS}.`
+                : 'Same spins worldwide. No skips. Global board.'}
           </p>
         </button>
         <button
@@ -130,7 +190,7 @@ export function Home() {
           onClick={() => startGame('diamondiq')}
         >
           <h3>Diamond IQ</h3>
-          <p>Blind draft — no numbers.</p>
+          <p>Blind draft. No stats, tiers, or badges.</p>
         </button>
         <button
           type="button"

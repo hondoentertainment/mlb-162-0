@@ -98,7 +98,8 @@ describe('one person per roster', () => {
       player: seattleARod,
       position: 'SS',
     });
-    const next = reducer(drafted, { type: 'PICK', player: mantle, position: 'CF' });
+    const respun = reducer(drafted, { type: 'SPIN_DONE', spin: nyy1950s });
+    const next = reducer(respun, { type: 'PICK', player: mantle, position: 'CF' });
     expect(next.roster.find((s) => s.position === 'CF')?.player?.id).toBe(mantle.id);
   });
 });

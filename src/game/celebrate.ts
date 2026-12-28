@@ -1,4 +1,4 @@
-import type { GradeId } from '../config/constants';
+import type { GradeId } from '../config/constants.js';
 
 /** Dynasty and Perfection are the grades worth a celebration. */
 export function shouldCelebrate(gradeId: GradeId): boolean {

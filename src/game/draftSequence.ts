@@ -1,9 +1,9 @@
-import type { Decade, GameMode, Position } from '../config/constants';
-import { dailyRng, utcDateKey } from './dailySeed';
-import { allowsRedraw } from './draftRules';
-import { mulberry32 } from './rng';
-import { getAvailablePlayers, spinWithEligibility } from './spin';
-import type { SpinResult } from '../types/game';
+import type { Decade, GameMode, Position } from '../config/constants.js';
+import { dailyRng, utcDateKey } from './dailySeed.js';
+import { allowsRedraw } from './draftRules.js';
+import { mulberry32 } from './rng.js';
+import { getAvailablePlayers, spinWithEligibility } from './spin.js';
+import type { SpinResult } from '../types/game.js';
 
 /**
  * Seeded modes must produce the same spins for everyone, so this is the single

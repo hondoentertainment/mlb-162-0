@@ -1,9 +1,9 @@
-import { DECADES, type Decade } from '../config/constants';
-import { FRANCHISES, franchisesForDecade } from '../data/franchises';
-import { playersForSpin } from '../data/pool';
-import { POPULATED_KEYS as POPULATED_KEY_LIST } from '../data/poolIndex';
-import type { Player, SpinResult } from '../types/game';
-import { pickRandom } from './rng';
+import { DECADES, type Decade } from '../config/constants.js';
+import { FRANCHISES, franchisesForDecade } from '../data/franchises.js';
+import { playersForSpin } from '../data/pool.js';
+import { POPULATED_KEYS as POPULATED_KEY_LIST } from '../data/poolIndex.js';
+import type { Player, SpinResult } from '../types/game.js';
+import { pickRandom } from './rng.js';
 
 const POPULATED_KEYS = new Set(POPULATED_KEY_LIST);
 
@@ -56,8 +56,9 @@ export function comparePlayers(a: Player, b: Player): number {
 export function personKey(player: Player): string {
   const name = player.name.trim().toLowerCase();
   // Same display name can be two people (Luis Castillo P vs 2B). Role keeps
-  // eras of one human together without collapsing namesakes.
-  const role = player.pitching ? 'p' : 'h';
+  // eras of one human together without collapsing namesakes. A two-way player
+  // counts as a hitter, so his pitching era and hitting era stay one person.
+  const role = player.pitching && !player.batting ? 'p' : 'h';
   return `${name}|${role}`;
 }
 

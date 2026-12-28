@@ -1,4 +1,4 @@
-import type { Decade, GameMode, GradeId, Position } from '../config/constants';
+import type { Decade, GameMode, GradeId, Position } from '../config/constants.js';
 
 export interface BattingStats {
   avg: number;

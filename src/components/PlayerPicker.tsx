@@ -1,20 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { Position } from '../config/constants';
+import { formatStats } from '../game/formatStats';
 import { formatSalary, playerSalary } from '../game/salary';
 import { comparePlayers, personKey } from '../game/spin';
 import type { Player, RosterSlot } from '../types/game';
-
-function formatBatting(p: Player): string {
-  const b = p.batting;
-  if (!b) return '';
-  return `.${String(Math.round(b.avg * 1000)).padStart(3, '0')} / .${String(Math.round(b.obp * 1000)).padStart(3, '0')} / .${String(Math.round(b.slg * 1000)).padStart(3, '0')}`;
-}
-
-function formatPitching(p: Player): string {
-  const s = p.pitching;
-  if (!s) return '';
-  return `${s.era.toFixed(2)} ERA · ${s.whip.toFixed(2)} WHIP · ${s.k9.toFixed(1)} K/9`;
-}
 
 function tierDots(tier: number): string {
   return '●'.repeat(tier) + '○'.repeat(5 - tier);
@@ -24,6 +13,7 @@ export function PlayerPicker({
   players,
   roster,
   showStats,
+  showRatings,
   salaryMode,
   salaryRemaining,
   onPick,
@@ -31,6 +21,8 @@ export function PlayerPicker({
   players: Player[];
   roster: RosterSlot[];
   showStats: boolean;
+  /** False in Diamond IQ: tiers, HOF badges and best-first order all give the answer away. */
+  showRatings: boolean;
   salaryMode: boolean;
   salaryRemaining: number | null;
   onPick: (player: Player, position: Position) => void;
@@ -47,6 +39,9 @@ export function PlayerPicker({
   const [showRest, setShowRest] = useState(false);
 
   const groups = useMemo(() => {
+    const compare = showRatings
+      ? comparePlayers
+      : (a: Player, b: Player) => a.name.localeCompare(b.name);
     const available: Player[] = [];
     const already: Player[] = [];
     const rest: Player[] = [];
@@ -60,11 +55,11 @@ export function PlayerPicker({
       else rest.push(player);
     }
     return {
-      available: available.sort(comparePlayers),
-      already: already.sort(comparePlayers),
-      rest: rest.sort(comparePlayers),
+      available: available.sort(compare),
+      already: already.sort(compare),
+      rest: rest.sort(compare),
     };
-  }, [drafted, open, players]);
+  }, [drafted, open, players, showRatings]);
 
   const filteredAvailable =
     filter === 'all'
@@ -88,7 +83,7 @@ export function PlayerPicker({
     return (
       <div
         key={player.id}
-        className={`player-card${player.hof ? ' hof-card' : ''}${unaffordable ? ' unaffordable' : ''}${noOpenSlot || already ? ' no-slot' : ''}`}
+        className={`player-card${showRatings && player.hof ? ' hof-card' : ''}${unaffordable ? ' unaffordable' : ''}${noOpenSlot || already ? ' no-slot' : ''}`}
         data-testid={`player-${player.id}`}
         data-fits={kind === 'available' && !unaffordable ? 'true' : 'false'}
         data-already={already ? 'true' : 'false'}
@@ -97,10 +92,12 @@ export function PlayerPicker({
           <div>
             <div className="player-name">{player.name}</div>
             <div className="badges">
-              <span className="tier-dots" aria-label={`Tier ${player.tier}`}>
-                {tierDots(player.tier)}
-              </span>
-              {player.hof && <span className="badge hof">HOF</span>}
+              {showRatings && (
+                <span className="tier-dots" aria-label={`Tier ${player.tier}`}>
+                  {tierDots(player.tier)}
+                </span>
+              )}
+              {showRatings && player.hof && <span className="badge hof">HOF</span>}
               {salaryMode && <span className="badge salary">{formatSalary(salary)}</span>}
               {player.positions.map((p) => (
                 <span key={p} className={`badge${open.has(p) ? ' badge-open' : ''}`}>
@@ -113,7 +110,7 @@ export function PlayerPicker({
 
         {showStats && (
           <div className="stats">
-            <span>{player.pitching ? formatPitching(player) : formatBatting(player)}</span>
+            <span>{formatStats(player)}</span>
             {player.statsSource !== 'lahman' && <span className="stats-approx">approx</span>}
           </div>
         )}
@@ -147,10 +144,10 @@ export function PlayerPicker({
   };
 
   const openList = [...open];
-  const availableHof = filteredAvailable.filter((p) => p.hof);
-  const availableOthers = filteredAvailable.filter((p) => !p.hof);
-  const restHof = groups.rest.filter((p) => p.hof);
-  const restOthers = groups.rest.filter((p) => !p.hof);
+  const availableHof = showRatings ? filteredAvailable.filter((p) => p.hof) : [];
+  const availableOthers = showRatings ? filteredAvailable.filter((p) => !p.hof) : filteredAvailable;
+  const restHof = showRatings ? groups.rest.filter((p) => p.hof) : [];
+  const restOthers = showRatings ? groups.rest.filter((p) => !p.hof) : groups.rest;
 
   return (
     <div className="player-list" data-testid="player-list">

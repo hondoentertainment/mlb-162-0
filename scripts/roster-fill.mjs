@@ -317,7 +317,7 @@ export const ROSTER_FILL = [
   h('Charlie Moore', 'mil', '1970s', 'C', 2, 0, 0.261, 0.313, 0.347),
   h('George Scott', 'mil', '1970s', '1B', 3, 0, 0.268, 0.333, 0.437),
   h('Bill Schroeder', 'mil', '1980s', 'C', 1, 0, 0.227, 0.273, 0.411),
-  h('Strawberry', 'mil', '1990s', 'SS', 1, 0, 0.24, 0.3, 0.33),
+  h('Pat Listach', 'mil', '1990s', 'SS', 1, 0, 0.25, 0.32, 0.31),
   h('Jose Valentin', 'mil', '1990s', 'SS', 2, 0, 0.243, 0.326, 0.448),
   h('Marquis Grissom', 'mil', '1990s', 'CF', 3, 0, 0.272, 0.322, 0.415),
   h('Jason Kendall', 'mil', '2000s', 'C', 2, 0, 0.288, 0.366, 0.378),
@@ -332,7 +332,7 @@ export const ROSTER_FILL = [
 
   // Minnesota
   h('Johnny Schmitz', 'min', '1950s', '2B', 1, 0, 0.24, 0.3, 0.32),
-  h('Billy Gardner', 'min', '1950s', '2B', 1, 0, 0.237, 0.292, 0.318),
+  h('Pete Runnels', 'min', '1950s', '2B,SS', 2, 0, 0.274, 0.354, 0.36),
   h('Zoilo Versalles', 'min', '1950s', 'SS', 2, 0, 0.242, 0.297, 0.366),
   h('Bernie Allen', 'min', '1960s', '2B', 1, 0, 0.239, 0.306, 0.346),
   h('Jimmie Hall', 'min', '1960s', 'CF', 3, 0, 0.254, 0.321, 0.445),
@@ -397,7 +397,7 @@ export const ROSTER_FILL = [
   h('Dave Duncan', 'oak', '1960s', 'C', 2, 0, 0.214, 0.28, 0.36),
   h('Danny Cater', 'oak', '1960s', '1B', 2, 0, 0.276, 0.317, 0.391),
   h('Dick Green', 'oak', '1960s', '2B', 2, 0, 0.24, 0.303, 0.352),
-  h('Felipe Alou', 'oak', '1960s', 'LF', 3, 0, 0.286, 0.328, 0.433),
+  h('Manny Jimenez', 'oak', '1960s', 'LF', 2, 0, 0.28, 0.34, 0.42),
   h('Gene Tenace', 'oak', '1970s', 'C', 3, 0, 0.241, 0.388, 0.429),
   h('Dick Green', 'oak', '1970s', '2B', 2, 0, 0.24, 0.303, 0.352),
   h('Bert Campaneris', 'oak', '1970s', 'SS', 3, 0, 0.259, 0.311, 0.342),
@@ -599,7 +599,7 @@ export const ROSTER_FILL = [
   p('Kevin Gausman', 'tor', '2020s', 3, 0, 3.32, 1.1, 9.8),
 
   // Washington / Expos
-  h('Ron Hunt', 'wsh', '1960s', '2B', 2, 0, 0.273, 0.368, 0.342),
+  h('Gary Sutherland', 'wsh', '1960s', '2B', 1, 0, 0.24, 0.29, 0.31),
   h('Coco Laboy', 'wsh', '1960s', '3B', 1, 0, 0.258, 0.31, 0.383),
   h('Chris Speier', 'wsh', '1970s', 'SS', 2, 0, 0.246, 0.327, 0.342),
   h('Doug Flynn', 'wsh', '1980s', '2B', 1, 0, 0.238, 0.266, 0.294),

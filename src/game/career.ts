@@ -1,7 +1,8 @@
-import { STORAGE_KEYS, type GameMode } from '../config/constants';
-import type { SeasonResult } from '../types/game';
-import { utcDateKey } from './daily';
-import { appendGameRecord } from './gameLog';
+import { writeStorage } from './storage.js';
+import { STORAGE_KEYS, type GameMode } from '../config/constants.js';
+import type { SeasonResult } from '../types/game.js';
+import { utcDateKey } from './daily.js';
+import { appendGameRecord } from './gameLog.js';
 
 export interface ModeCareer {
   plays: number;
@@ -50,7 +51,7 @@ export function loadCareer(): CareerStats {
 }
 
 export function saveCareer(career: CareerStats): void {
-  localStorage.setItem(STORAGE_KEYS.career, JSON.stringify(career));
+  writeStorage(STORAGE_KEYS.career, JSON.stringify(career));
 }
 
 /** Previous UTC calendar day key */

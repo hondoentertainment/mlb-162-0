@@ -4,9 +4,11 @@ import {
   type GameMode,
   type Position,
 } from '../config/constants';
+import { allPlayers } from '../data/pool';
 import { allowsRedraw, canUndoLastPick } from '../game/draftRules';
 import { decodeChallengeSeed, encodeChallengeSeed, newChallengeSeed } from '../game/challenge';
 import { dailySeed, utcDateKey } from '../game/dailySeed';
+import type { SavedDraft } from '../game/savedDraft';
 import { mulberry32 } from '../game/rng';
 import { playerSalary, rosterSpend, SALARY_CAP_M } from '../game/salary';
 import {
@@ -18,7 +20,7 @@ import {
 } from '../game/spin';
 import type { Player, RosterSlot, SeasonResult, SpinResult } from '../types/game';
 import type { AchievementId } from '../game/achievements';
-import type { SubmittedPick } from '../game/verifyRun';
+import type { SubmittedPick } from '../game/submittedPick';
 
 export type Screen =
   | 'home'
@@ -41,7 +43,11 @@ export interface LastPickSnapshot {
   decadeSkips: number;
   randSeed: number;
   picks: SubmittedPick[];
+  spins: SpinResult[];
 }
+
+/** Where a finished Daily stands with the global board. */
+export type BoardStatus = 'idle' | 'sending' | 'posted' | 'waiting' | 'rejected';
 
 export interface GameState {
   screen: Screen;
@@ -66,6 +72,11 @@ export interface GameState {
   lastPick: LastPickSnapshot | null;
   /** Draft order, so a finished run can be verified server-side. */
   picks: SubmittedPick[];
+  /** The spin each pick was made from, in the same order as `picks`. */
+  spins: SpinResult[];
+  boardStatus: BoardStatus;
+  /** The player table could not be fetched, so no game can start. */
+  loadFailed: boolean;
 }
 
 export type Action =
@@ -77,6 +88,9 @@ export type Action =
       challengeCode?: string;
       decade?: Decade;
     }
+  | { type: 'RESUME'; draft: SavedDraft; roster: RosterSlot[] }
+  | { type: 'LOAD_FAILED' }
+  | { type: 'BOARD_STATUS'; status: BoardStatus; dailyRank: number | null }
   | { type: 'SPIN_START' }
   | { type: 'SPIN_DONE'; spin: SpinResult }
   | { type: 'SKIP_TEAM' }
@@ -88,13 +102,26 @@ export type Action =
       type: 'SET_RESULT';
       result: SeasonResult;
       madeLeaderboard: boolean;
-      dailyRank: number | null;
+      boardStatus: BoardStatus;
       newAchievements: AchievementId[];
     }
   | { type: 'RESET' };
 
 export function emptyRoster(): RosterSlot[] {
   return POSITIONS.map((position) => ({ position, player: null }));
+}
+
+/** Rebuilds a saved roster, or null if a pick is no longer in the pool. */
+export function rosterFromPicks(picks: SubmittedPick[]): RosterSlot[] | null {
+  const byId = new Map(allPlayers().map((p) => [p.id, p]));
+  const roster = emptyRoster();
+  for (const pick of picks) {
+    const player = byId.get(pick.playerId);
+    const slot = roster.find((s) => s.position === pick.position);
+    if (!player || !slot || slot.player) return null;
+    slot.player = player;
+  }
+  return roster;
 }
 
 export function createRng(seed: number): () => number {
@@ -132,7 +159,15 @@ export const initialState: GameState = {
   newAchievements: [],
   lastPick: null,
   picks: [],
+  spins: [],
+  boardStatus: 'idle',
+  loadFailed: false,
 };
+
+/** Diamond IQ and Daily are drafted blind. */
+function showsStats(mode: GameMode): boolean {
+  return mode !== 'diamondiq' && mode !== 'daily';
+}
 
 function snapshotLastPick(state: GameState): LastPickSnapshot | null {
   if (!canUndoLastPick(state.mode) || !state.spin) return null;
@@ -144,6 +179,7 @@ function snapshotLastPick(state: GameState): LastPickSnapshot | null {
     decadeSkips: state.decadeSkips,
     randSeed: state.randSeed,
     picks: state.picks,
+    spins: state.spins,
   };
 }
 
@@ -176,7 +212,7 @@ export function reducer(state: GameState, action: Action): GameState {
         ...initialState,
         screen: 'draft',
         mode: action.mode,
-        showStats: action.mode !== 'diamondiq' && !isDaily,
+        showStats: showsStats(action.mode),
         // Era Lock swaps decade skips for a second team skip; Ironman gets none.
         teamSkips: isIronman || isDaily || isFranchise || isChallenge ? 0 : isEraLock ? 2 : 1,
         decadeSkips:
@@ -188,10 +224,26 @@ export function reducer(state: GameState, action: Action): GameState {
         lockedFranchiseId: isFranchise ? (action.franchiseId ?? null) : null,
         lockedDecade: isEraLock ? (action.decade ?? null) : null,
         challengeCode,
-        lastPick: null,
-        picks: [],
       };
     }
+    case 'RESUME': {
+      const { picks, ...draft } = action.draft;
+      const finished = picks.length === POSITIONS.length;
+      return {
+        ...initialState,
+        ...draft,
+        picks,
+        roster: action.roster,
+        round: Math.min(picks.length + 1, POSITIONS.length),
+        screen: finished ? 'reveal' : 'draft',
+        showStats: showsStats(draft.mode),
+        salaryCap: draft.mode === 'salary' ? SALARY_CAP_M : null,
+      };
+    }
+    case 'LOAD_FAILED':
+      return { ...state, loadFailed: true };
+    case 'BOARD_STATUS':
+      return { ...state, boardStatus: action.status, dailyRank: action.dailyRank };
     case 'SPIN_START':
       return { ...state, spinning: true };
     case 'SPIN_DONE':
@@ -257,7 +309,7 @@ export function reducer(state: GameState, action: Action): GameState {
       return { ...state, spin, randSeed: nextSeed };
     }
     case 'PICK': {
-      if (draftedKeys(state.roster).has(personKey(action.player))) return state;
+      if (!state.spin || draftedKeys(state.roster).has(personKey(action.player))) return state;
       if (state.salaryCap != null) {
         const spent = rosterSpend(state.roster.map((s) => s.player));
         if (spent + playerSalary(action.player) > state.salaryCap) return state;
@@ -277,6 +329,7 @@ export function reducer(state: GameState, action: Action): GameState {
         screen: filled ? 'reveal' : 'draft',
         lastPick,
         picks: [...state.picks, { position: action.position, playerId: action.player.id }],
+        spins: [...state.spins, state.spin],
       };
     }
     case 'UNDO_LAST_PICK': {
@@ -292,6 +345,7 @@ export function reducer(state: GameState, action: Action): GameState {
         decadeSkips: snap.decadeSkips,
         randSeed: snap.randSeed,
         picks: snap.picks,
+        spins: snap.spins,
         spinning: false,
         screen: 'draft',
         lastPick: null,
@@ -303,7 +357,7 @@ export function reducer(state: GameState, action: Action): GameState {
         ...state,
         result: action.result,
         madeLeaderboard: action.madeLeaderboard,
-        dailyRank: action.dailyRank,
+        boardStatus: action.boardStatus,
         newAchievements: action.newAchievements,
         screen: 'result',
         lastPick: null,

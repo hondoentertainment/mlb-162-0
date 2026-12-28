@@ -1,5 +1,6 @@
-import { LEADERBOARD_MAX, LEADERBOARD_MIN_WINS, STORAGE_KEYS } from '../config/constants';
-import type { LeaderboardEntry } from '../types/game';
+import { writeStorage } from './storage.js';
+import { LEADERBOARD_MAX, LEADERBOARD_MIN_WINS, STORAGE_KEYS } from '../config/constants.js';
+import type { LeaderboardEntry } from '../types/game.js';
 
 export function loadLeaderboard(): LeaderboardEntry[] {
   try {
@@ -13,7 +14,7 @@ export function loadLeaderboard(): LeaderboardEntry[] {
 }
 
 export function saveLeaderboard(entries: LeaderboardEntry[]): void {
-  localStorage.setItem(
+  writeStorage(
     STORAGE_KEYS.leaderboard,
     JSON.stringify(entries.slice(0, LEADERBOARD_MAX)),
   );

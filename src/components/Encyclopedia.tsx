@@ -2,20 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { DECADES, type Decade } from '../config/constants';
 import { FRANCHISES } from '../data/franchises';
 import { allPlayers, ensurePool, isPoolLoaded } from '../data/pool';
+import { formatStats } from '../game/formatStats';
 import { useGame } from '../state/gameStore';
-import type { Player } from '../types/game';
-
-function formatBatting(p: Player): string {
-  const b = p.batting;
-  if (!b) return '';
-  return `.${String(Math.round(b.avg * 1000)).padStart(3, '0')} / .${String(Math.round(b.obp * 1000)).padStart(3, '0')} / .${String(Math.round(b.slg * 1000)).padStart(3, '0')}`;
-}
-
-function formatPitching(p: Player): string {
-  const s = p.pitching;
-  if (!s) return '';
-  return `${s.era.toFixed(2)} ERA · ${s.whip.toFixed(2)} WHIP · ${s.k9.toFixed(1)} K/9`;
-}
 
 const FRANCHISE_NAME = Object.fromEntries(FRANCHISES.map((f) => [f.id, f.shortName]));
 
@@ -127,7 +115,7 @@ export function Encyclopedia() {
               </div>
               {!hideStats && (
                 <div className="stats">
-                  {p.pitching ? formatPitching(p) : formatBatting(p)}
+                  {formatStats(p)}
                 </div>
               )}
             </li>

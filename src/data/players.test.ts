@@ -50,12 +50,26 @@ describe('player pool coverage', () => {
     expect(thin).toEqual([]);
   });
 
-  it('sources most lines from Lahman franchise-decade totals', () => {
-    const lahman = PLAYERS.filter((p) => p.statsSource === 'lahman').length;
-    expect(lahman / PLAYERS.length).toBeGreaterThan(0.55);
+  // An unmatched name means the player never appeared for that club that decade.
+  it('sources every line from Lahman franchise-decade totals', () => {
+    expect(PLAYERS.filter((p) => p.statsSource !== 'lahman').map((p) => p.id)).toEqual([]);
     const mantle = PLAYERS.find((p) => p.id === 'mickey-mantle-nyy-1950s');
     expect(mantle?.statsSource).toBe('lahman');
     expect(mantle?.batting?.avg).toBeGreaterThan(0.25);
+  });
+
+  it('covers the 2020s through the 2025 season', () => {
+    const judge = PLAYERS.find((p) => p.id === 'aaron-judge-nyy-2020s');
+    expect(judge?.batting).toEqual({ avg: 0.304, obp: 0.423, slg: 0.645 });
+  });
+
+  it('gives two-way players both lines', () => {
+    const twoWay = PLAYERS.filter((p) => p.positions.includes('SP') && p.positions.length > 1);
+    expect(twoWay.length).toBeGreaterThan(0);
+    for (const player of twoWay) {
+      expect(player.pitching, player.id).toBeDefined();
+      expect(player.batting, player.id).toBeDefined();
+    }
   });
 
   it('gives every franchise-decade at least twelve unique names', () => {

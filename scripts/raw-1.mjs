@@ -129,7 +129,7 @@ export const RAW_1 = [
   ['Barry Larkin', 'cin', '1990s', 'SS', 5, 1, 0.295, 0.371, 0.444, 0],
   ['Ken Griffey Jr.', 'cin', '2000s', 'CF', 4, 1, 0.27, 0.36, 0.51, 0],
   ['Joey Votto', 'cin', '2010s', '1B', 4, 0, 0.294, 0.409, 0.511, 0],
-  ['Joseph Musgrove', 'cin', '2020s', 'SP', 2, 0, 3.8, 1.2, 8.0, 1],
+  ['Andrew Abbott', 'cin', '2020s', 'SP', 2, 0, 3.4, 1.2, 8.0, 1],
 
   // Phillies
   ['Richie Ashburn', 'phi', '1950s', 'CF', 4, 1, 0.308, 0.396, 0.382, 0],

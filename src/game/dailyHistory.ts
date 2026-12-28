@@ -1,8 +1,8 @@
-import { STORAGE_KEYS } from '../config/constants';
-import type { DailyRecord } from '../types/game';
-import { previousUtcDateKey } from './career';
-import { loadDailyRecord } from './daily';
-import { utcDateKey } from './dailySeed';
+import { STORAGE_KEYS } from '../config/constants.js';
+import type { DailyRecord } from '../types/game.js';
+import { previousUtcDateKey } from './career.js';
+import { loadDailyRecord } from './daily.js';
+import { utcDateKey } from './dailySeed.js';
 
 export const DAILY_HISTORY_DAYS = 14;
 

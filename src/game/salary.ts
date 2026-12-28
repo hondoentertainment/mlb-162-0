@@ -1,4 +1,4 @@
-import type { Player } from '../types/game';
+import type { Player } from '../types/game.js';
 
 /** Soft cap in millions — forces stars vs depth tradeoffs across 9 slots */
 export const SALARY_CAP_M = 240;

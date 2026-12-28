@@ -162,7 +162,7 @@ export const ROSTER_BENCH = [
   p('John Danks', 'cws', '2010s', 2, 0, 4.03, 1.32, 6.8),
   h('Gavin Sheets', 'cws', '2020s', 'RF,1B', 1, 0, 0.236, 0.295, 0.394),
   p('Lance Lynn', 'cws', '2020s', 2, 0, 3.75, 1.24, 9.2),
-  h('Lenny Sosa', 'cws', '2020s', 'SS,2B', 1, 0, 0.247, 0.285, 0.42),
+  h('Lenyn Sosa', 'cws', '2020s', 'SS,2B', 1, 0, 0.247, 0.285, 0.42),
 
   // Detroit
   h('Reno Bertoia', 'det', '1950s', '3B,2B', 1, 0, 0.244, 0.315, 0.337),
