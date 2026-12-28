@@ -52,7 +52,22 @@ export function savePendingDaily(pending: PendingDaily): void {
   store([...withoutDay(pending.dateKey), pending]);
 }
 
-export async function postDaily(pending: PendingDaily): Promise<DailyPostResult> {
+const inFlight = new Map<string, Promise<DailyPostResult>>();
+
+/**
+ * Finishing, retrying and coming back online can all send the same day at once.
+ * They share one request, so a slow failure cannot follow a success.
+ */
+export function postDaily(pending: PendingDaily): Promise<DailyPostResult> {
+  const { dateKey } = pending;
+  const current = inFlight.get(dateKey);
+  if (current) return current;
+  const request = send(pending).finally(() => inFlight.delete(dateKey));
+  inFlight.set(dateKey, request);
+  return request;
+}
+
+async function send(pending: PendingDaily): Promise<DailyPostResult> {
   const sent = await submitDailyBoard({
     ...pending,
     displayName: loadDisplayName() || undefined,

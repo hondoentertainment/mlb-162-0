@@ -246,6 +246,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const flush = async () => {
       for (const pending of loadPendingDailies()) {
+        // It may have been sent while an earlier day was in progress.
+        if (!loadPendingDailies().some((p) => p.dateKey === pending.dateKey)) continue;
         const onScreen = pending.dateKey === resultDayRef.current;
         await (onScreen ? sendDaily(pending) : postDaily(pending));
       }

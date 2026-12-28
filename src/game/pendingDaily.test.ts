@@ -52,6 +52,16 @@ describe('pending Daily', () => {
     expect(loadPendingDailies()).toEqual([]);
   });
 
+  it('shares one request between sends that overlap', async () => {
+    respond(200, { rank: 2 });
+    const results = await Promise.all([postDaily(pending), postDaily(pending)]);
+    expect(results).toEqual([
+      { status: 'posted', rank: 2 },
+      { status: 'posted', rank: 2 },
+    ]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('drops a run whose board has closed', () => {
     localStorage.clear();
     savePendingDaily({ ...pending, dateKey: '2020-01-01' });
