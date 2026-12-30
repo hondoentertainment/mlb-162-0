@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { displayDailyStreak, loadCareer } from '../game/career';
 import {
   decodeChallengeSeed,
@@ -15,6 +15,7 @@ import { DisplayNameField } from './DisplayNameField';
 import { InstallTip } from './InstallTip';
 import { RematchBoard } from './RematchBoard';
 import { DecadeChipGrid, FranchiseChipGrid } from './SetupPickers';
+import { StatusBanner } from './StatusBanner';
 
 function roundOf(draft: SavedDraft): number {
   return Math.min(draft.picks.length + 1, ROUNDS);
@@ -44,6 +45,7 @@ export function Home() {
   const [challengeCode, setChallengeCode] = useState('');
   const [challengeError, setChallengeError] = useState<string | null>(null);
   const [boardCode, setBoardCode] = useState<string | null>(null);
+  const challengeErrorId = useId();
 
   useEffect(() => {
     const fromUrl = parseChallengeFromLocation();
@@ -112,11 +114,17 @@ export function Home() {
         </p>
       )}
 
-      {state.loadFailed && (
-        <p className="field-error" role="alert" data-testid="load-failed">
-          The player list did not load. Check your connection and pick a mode again.
-        </p>
-      )}
+      <StatusBanner
+        tone="alert"
+        className="field-error"
+        as="p"
+        testId="load-failed"
+        message={
+          state.loadFailed
+            ? 'The player list did not load. Check your connection and pick a mode again.'
+            : null
+        }
+      />
 
       {resumable.map(({ slot, draft }) => (
         <div key={slot} className="panel resume-card" data-testid={`resume-card-${slot}`}>
@@ -228,6 +236,8 @@ export function Home() {
               className="challenge-input"
               placeholder="Enter code"
               aria-label="Challenge code"
+              aria-invalid={challengeError ? 'true' : undefined}
+              aria-describedby={challengeError ? challengeErrorId : undefined}
               data-testid="challenge-input"
               value={challengeCode}
               onChange={(e) => setChallengeCode(e.target.value.toUpperCase())}
@@ -250,7 +260,13 @@ export function Home() {
               Board
             </button>
           </div>
-          {challengeError && <p className="field-error">{challengeError}</p>}
+          <StatusBanner
+            tone="alert"
+            id={challengeErrorId}
+            className="field-error"
+            as="p"
+            message={challengeError}
+          />
         </div>
       </div>
 
@@ -258,14 +274,16 @@ export function Home() {
 
       <section className="setup-panel" id="franchise-setup" data-testid="franchise-select">
         <header className="setup-panel-head">
-          <button
-            type="button"
-            className="setup-heading"
-            data-testid="mode-franchise"
-            onClick={() => scrollToId('franchise-setup')}
-          >
-            One Franchise
-          </button>
+          <h2 className="setup-heading-wrap">
+            <button
+              type="button"
+              className="setup-heading"
+              data-testid="mode-franchise"
+              onClick={() => scrollToId('franchise-setup')}
+            >
+              One Franchise
+            </button>
+          </h2>
           <p>Lock a club, spin decades only, and build an all-time single-franchise nine.</p>
         </header>
         <FranchiseChipGrid onPick={(id) => startGame('franchise', id)} />
@@ -273,14 +291,16 @@ export function Home() {
 
       <section className="setup-panel" id="era-setup" data-testid="decade-select">
         <header className="setup-panel-head">
-          <button
-            type="button"
-            className="setup-heading"
-            data-testid="mode-eralock"
-            onClick={() => scrollToId('era-setup')}
-          >
-            Era Lock
-          </button>
+          <h2 className="setup-heading-wrap">
+            <button
+              type="button"
+              className="setup-heading"
+              data-testid="mode-eralock"
+              onClick={() => scrollToId('era-setup')}
+            >
+              Era Lock
+            </button>
+          </h2>
           <p>Pick one decade and stay there. Two team skips, no decade skips.</p>
         </header>
         <DecadeChipGrid onPick={(decade) => startEraLock(decade)} />

@@ -3,22 +3,22 @@ import { SALARY_CAP_M, formatSalary } from '../game/salary';
 export function HowToPlay() {
   return (
     <section className="howto panel" data-testid="how">
-      <h2 className="headline" style={{ marginTop: 0 }}>
+      <h1 className="headline" style={{ marginTop: 0 }}>
         How to play 162-0
-      </h2>
+      </h1>
       <p>
         Assemble a nine-player all-time roster across every era of MLB history, then simulate a
         162-game season. Can your dream team go 162-0?
       </p>
 
-      <h3>The nine positions</h3>
+      <h2>The nine positions</h2>
       <p>C · 1B · 2B · 3B · SS · LF · CF · RF · SP</p>
       <p>
         Every player is locked to positions they actually played. Multi-position stars can fill any
         open eligible slot.
       </p>
 
-      <h3>The spin</h3>
+      <h2>The spin</h2>
       <p>
         Each round, a decade and franchise are drawn at random. You see every player from that
         team-era — a starting nine plus bench at every club era. Names that fit an open slot sit on top,
@@ -28,7 +28,7 @@ export function HowToPlay() {
         open eligible position. Nine rounds, nine legends.
       </p>
 
-      <h3>Skips, redraws, and undo</h3>
+      <h2>Skips, redraws, and undo</h2>
       <p>
         Classic, Diamond IQ, and Salary Cap start with one team skip and one decade skip. If a spin
         has no legal picks for your open slots, those modes redraw automatically (or tap Redraw now).
@@ -40,7 +40,7 @@ export function HowToPlay() {
         point.
       </p>
 
-      <h3>Reading the result</h3>
+      <h2>Reading the result</h2>
       <p>
         Every finished season breaks down where the wins came from: each slot is scored against
         your roster average, so you can see which picks carried the year and which dragged it
@@ -49,13 +49,13 @@ export function HowToPlay() {
         season in it.
       </p>
 
-      <h3>Leaving mid-draft</h3>
+      <h2>Leaving mid-draft</h2>
       <p>
         An unfinished draft is kept on this device. Home offers to resume it, and an unfinished
         Daily picks up where you left off.
       </p>
 
-      <h3>Modes</h3>
+      <h2>Modes</h2>
       <ul>
         <li>
           <strong>Classic</strong> — stats visible (AVG/OBP/SLG or ERA/WHIP/K9), tiers, HOF badges.
@@ -91,7 +91,7 @@ export function HowToPlay() {
         </li>
       </ul>
 
-      <h3>Career & achievements</h3>
+      <h2>Career & achievements</h2>
       <p>
         Every finished season updates local career stats, a season log (record, mode, roster),
         daily streak, and badges. Optional board names appear on Daily and Challenge boards —
@@ -99,7 +99,7 @@ export function HowToPlay() {
         on this device. Add 162-0 to your Home Screen when the tip appears.
       </p>
 
-      <h3>Choosing a franchise</h3>
+      <h2>Choosing a franchise</h2>
       <p>
         One Franchise is the only mode where you pick the club. The Yankees, Braves, Dodgers, and
         Red Sox have the most Hall of Famers and star decades. Mariners 1990s, Dodgers 1950s, and
@@ -108,7 +108,7 @@ export function HowToPlay() {
         Hall of Fame lists.
       </p>
 
-      <h3>Grades</h3>
+      <h2>Grades</h2>
       <ul>
         <li>PERFECTION — 162-0</li>
         <li>DYNASTY — 140+</li>

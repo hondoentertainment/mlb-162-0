@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { AppHeader } from './components/AppHeader';
 import { Career } from './components/Career';
 import { Encyclopedia } from './components/Encyclopedia';
@@ -12,17 +12,8 @@ import { HowToPlay } from './components/HowToPlay';
 import { Leaderboard } from './components/Leaderboard';
 import { ResultCard } from './components/ResultCard';
 import { SeasonReveal } from './components/SeasonReveal';
+import { useScreenAnnouncement } from './hooks/useScreenAnnouncement';
 import { GameProvider, useGame } from './state/gameStore';
-
-function ScrollToTop() {
-  const { state } = useGame();
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [state.screen]);
-
-  return null;
-}
 
 function ScreenRouter() {
   const { state } = useGame();
@@ -51,20 +42,45 @@ function ScreenRouter() {
   }
 }
 
+function AppShell() {
+  const { state, modeLabel } = useGame();
+  const mainRef = useRef<HTMLElement | null>(null);
+  const titleOverride =
+    state.screen === 'draft' && modeLabel ? `${modeLabel} Draft — 162-0` : undefined;
+  const labelOverride =
+    state.screen === 'draft' && modeLabel ? `${modeLabel} draft` : undefined;
+  const announcement = useScreenAnnouncement(state.screen, mainRef, {
+    titleOverride,
+    labelOverride,
+  });
+
+  return (
+    <div className="app-shell">
+      <div className="ballpark-bg" aria-hidden="true" />
+      <div
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-testid="screen-announcer"
+      >
+        {announcement}
+      </div>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <AppHeader />
+      <main className="app-content" id="main" tabIndex={-1} ref={mainRef}>
+        <ScreenRouter />
+      </main>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <GameProvider>
-      <div className="app-shell">
-        <div className="ballpark-bg" aria-hidden="true" />
-        <ScrollToTop />
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
-        <AppHeader />
-        <main className="app-content" id="main">
-          <ScreenRouter />
-        </main>
-      </div>
+      <AppShell />
       <Analytics />
       <SpeedInsights />
     </GameProvider>

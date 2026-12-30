@@ -3,6 +3,7 @@ import {
   fetchChallengeBoard,
   type ChallengeBoardEntry,
 } from '../game/challengeBoard';
+import { StatusBanner } from './StatusBanner';
 
 export function RematchBoard({
   code,
@@ -29,15 +30,22 @@ export function RematchBoard({
     };
   }, [code]);
 
+  const statusMessage = loading
+    ? 'Loading friends’ records…'
+    : !error && !entries.length
+      ? emptyHint
+      : null;
+  const errorMessage =
+    !loading && error
+      ? `${error}. Local play still works; the shared board needs Blob.`
+      : null;
+
   return (
     <div className="panel rematch-board" data-testid="rematch-board">
       <p className="section-label">Rematch board · {code}</p>
-      {loading && <p className="empty-pool">Loading friends’ records…</p>}
-      {!loading && error && (
-        <p className="empty-pool">{error}. Local play still works; the shared board needs Blob.</p>
-      )}
-      {!loading && !error && !entries.length && <p className="empty-pool">{emptyHint}</p>}
-      {!loading && !!entries.length && (
+      <StatusBanner tone="status" className="empty-pool" as="p" message={statusMessage} />
+      <StatusBanner tone="alert" className="empty-pool" as="p" message={errorMessage} />
+      {!loading && !error && !!entries.length && (
         <ol className="leaderboard-list" data-testid="rematch-list">
           {entries.map((e, i) => (
             <li key={`${e.createdAt}-${i}`}>

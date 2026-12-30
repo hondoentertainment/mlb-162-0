@@ -155,6 +155,10 @@ a {
   font-size: 0.9rem;
 }
 
+#main:focus {
+  outline: none;
+}
+
 .app-content {
   position: relative;
   z-index: 1;
@@ -256,6 +260,7 @@ a {
 
 .section-label {
   font-size: 0.75rem;
+  font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gold-soft);
@@ -460,6 +465,7 @@ a {
   justify-content: flex-end;
 }
 
+.draft-header h1,
 .draft-header h2 {
   margin: 0;
   font-family: var(--font-display);
@@ -870,8 +876,10 @@ a {
   line-height: 1.55;
 }
 
+.howto h2,
 .howto h3 {
   font-family: var(--font-display);
+  font-size: 1.17rem;
   margin: var(--space-5) 0 var(--space-2);
 }
 
