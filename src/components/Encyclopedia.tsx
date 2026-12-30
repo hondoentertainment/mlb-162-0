@@ -4,6 +4,7 @@ import { FRANCHISES } from '../data/franchises';
 import { allPlayers, ensurePool, isPoolLoaded } from '../data/pool';
 import { formatStats } from '../game/formatStats';
 import { useGame } from '../state/gameStore';
+import { StatusBanner } from './StatusBanner';
 
 const FRANCHISE_NAME = Object.fromEntries(FRANCHISES.map((f) => [f.id, f.shortName]));
 
@@ -37,9 +38,9 @@ export function Encyclopedia() {
 
   return (
     <section data-testid="encyclopedia">
-      <h2 className="headline" style={{ marginTop: 0 }}>
+      <h1 className="headline" style={{ marginTop: 0 }}>
         Encyclopedia
-      </h2>
+      </h1>
       <p className="lede">
         Search the draft pool. Hide numbers to practice Diamond IQ, or leave them on to see
         Lahman franchise-decade lines.
@@ -89,11 +90,15 @@ export function Encyclopedia() {
         </button>
       </div>
 
-      {!ready ? (
-        <div className="empty-pool">Loading pool…</div>
-      ) : rows.length === 0 ? (
-        <div className="empty-pool">No players match that search.</div>
-      ) : (
+      <StatusBanner
+        tone="status"
+        className="empty-pool"
+        message={
+          !ready ? 'Loading pool…' : rows.length === 0 ? 'No players match that search.' : null
+        }
+      />
+
+      {ready && rows.length > 0 && (
         <ul className="pedia-list" data-testid="pedia-list">
           {rows.map((p) => (
             <li key={p.id} className="player-card" data-testid={`pedia-${p.id}`}>

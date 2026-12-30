@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GradeId } from '../config/constants';
 import { canvasToPngBlob, drawShareCard } from '../game/shareCard';
+import { StatusBanner } from './StatusBanner';
 
 export function ShareCard(props: {
   wins: number;
@@ -30,6 +31,11 @@ export function ShareCard(props: {
       canvasRef.current = canvas;
       const host = document.getElementById('share-card-preview');
       if (host) {
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute(
+          'aria-label',
+          `162-0 share card: ${props.wins}-${props.losses} record, ${props.gradeLabel}, ${props.modeLabel}`,
+        );
         host.replaceChildren(canvas);
         canvas.style.width = '100%';
         canvas.style.height = 'auto';
@@ -90,7 +96,7 @@ export function ShareCard(props: {
 
   return (
     <div>
-      <div id="share-card-preview" aria-label="Share card preview" />
+      <div id="share-card-preview" />
       <div className="btn-row" style={{ marginTop: '1rem' }}>
         <button type="button" className="btn btn-primary" onClick={shareNative}>
           Share image
@@ -99,7 +105,7 @@ export function ShareCard(props: {
           Download PNG
         </button>
       </div>
-      {status && <p className="toast">{status}</p>}
+      <StatusBanner tone="status" className="toast" as="p" message={status} />
     </div>
   );
 }

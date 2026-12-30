@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { Position } from '../config/constants';
 import { formatStats } from '../game/formatStats';
 import { formatSalary, playerSalary } from '../game/salary';
@@ -37,6 +37,7 @@ export function PlayerPicker({
   );
   const [filter, setFilter] = useState<Position | 'all'>('all');
   const [showRest, setShowRest] = useState(false);
+  const restListId = useId();
 
   const groups = useMemo(() => {
     const compare = showRatings
@@ -131,6 +132,7 @@ export function PlayerPicker({
               <button
                 key={pos}
                 type="button"
+                aria-label={`Draft ${player.name} to ${pos}`}
                 data-testid={`draft-${player.id}-${pos}`}
                 onClick={() => onPick(player, pos)}
               >
@@ -156,6 +158,7 @@ export function PlayerPicker({
           <button
             type="button"
             className={`chip${filter === 'all' ? ' chip-on' : ''}`}
+            aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
           >
             All fits
@@ -165,6 +168,7 @@ export function PlayerPicker({
               key={pos}
               type="button"
               className={`chip${filter === pos ? ' chip-on' : ''}`}
+              aria-pressed={filter === pos}
               onClick={() => setFilter(pos)}
             >
               {pos}
@@ -188,17 +192,21 @@ export function PlayerPicker({
             type="button"
             className="btn btn-ghost"
             data-testid="toggle-rest"
+            aria-expanded={showRest}
+            aria-controls={restListId}
             onClick={() => setShowRest((v) => !v)}
           >
             {showRest ? 'Hide' : 'Show'} {groups.rest.length} who do not fit an open slot
           </button>
-          {showRest && restHof.length > 0 && (
-            <p className="list-kicker" data-testid="hof-heading-rest">
-              Hall of Fame
-            </p>
-          )}
-          {showRest && restHof.map((p) => renderCard(p, 'rest'))}
-          {showRest && restOthers.map((p) => renderCard(p, 'rest'))}
+          <div id={restListId} className="player-rest" hidden={!showRest}>
+            {showRest && restHof.length > 0 && (
+              <p className="list-kicker" data-testid="hof-heading-rest">
+                Hall of Fame
+              </p>
+            )}
+            {showRest && restHof.map((p) => renderCard(p, 'rest'))}
+            {showRest && restOthers.map((p) => renderCard(p, 'rest'))}
+          </div>
         </div>
       )}
     </div>

@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { loadDisplayName, saveDisplayName } from '../game/displayName';
+import { StatusBanner } from './StatusBanner';
 
 export function DisplayNameField({ compact = false }: { compact?: boolean }) {
   const [value, setValue] = useState(() => loadDisplayName());
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
 
   const persist = () => {
     const name = saveDisplayName(value);
@@ -28,6 +30,8 @@ export function DisplayNameField({ compact = false }: { compact?: boolean }) {
           className="challenge-input"
           placeholder="Name for the boards"
           aria-label="Display name"
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
           data-testid="display-name-input"
           value={value}
           maxLength={20}
@@ -37,8 +41,13 @@ export function DisplayNameField({ compact = false }: { compact?: boolean }) {
           Save
         </button>
       </div>
-      {error && <p className="field-error">{error}</p>}
-      {saved && <p className="toast">Name saved on this device.</p>}
+      <StatusBanner tone="alert" id={errorId} className="field-error" as="p" message={error} />
+      <StatusBanner
+        tone="status"
+        className="toast"
+        as="p"
+        message={saved ? 'Name saved on this device.' : null}
+      />
     </div>
   );
 }

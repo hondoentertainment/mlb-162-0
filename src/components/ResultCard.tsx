@@ -10,6 +10,7 @@ import { HindsightPanel } from './HindsightPanel';
 import { RematchBoard } from './RematchBoard';
 import { RosterBoard } from './RosterBoard';
 import { ShareCard } from './ShareCard';
+import { StatusBanner } from './StatusBanner';
 
 export function ResultCard() {
   const { state, goHome, startGame, retryDaily, modeLabel, setScreen } = useGame();
@@ -53,7 +54,7 @@ export function ResultCard() {
     <section data-testid="result">
       <div className="panel result-hero" style={{ textAlign: 'center' }}>
         {celebrate && <Confetti />}
-        <p className="section-label">Final record</p>
+        <h1 className="section-label">Final record</h1>
         <div className="win-counter" data-testid="final-record">
           {result.wins}-{result.losses}
         </div>
@@ -75,32 +76,42 @@ export function ResultCard() {
         {state.dailyRank != null && (
           <p className="toast">Global daily rank: #{state.dailyRank}</p>
         )}
-        {state.mode === 'daily' && state.boardStatus === 'sending' && (
-          <p className="round-meta" data-testid="board-status">
-            Posting to the global board…
-          </p>
-        )}
-        {state.mode === 'daily' && state.boardStatus === 'waiting' && (
-          <div data-testid="board-status">
-            <p className="round-meta">
-              Your score is saved here but has not reached the global board. It will be sent again
-              next time you open the game, until the day after this Daily.
-            </p>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              data-testid="board-retry"
-              onClick={retryDaily}
-            >
-              Try again now
-            </button>
-          </div>
-        )}
-        {state.boardStatus === 'rejected' && (
-          <p className="round-meta" data-testid="board-status">
-            This season is saved on this device, but it did not post to the shared board.
-          </p>
-        )}
+        <StatusBanner
+          tone="status"
+          testId="board-status"
+          className={state.boardStatus === 'sending' ? 'round-meta' : undefined}
+          as={state.boardStatus === 'sending' ? 'p' : 'div'}
+        >
+          {state.mode === 'daily' && state.boardStatus === 'sending' ? (
+            'Posting to the global board…'
+          ) : state.mode === 'daily' && state.boardStatus === 'waiting' ? (
+            <>
+              <p className="round-meta">
+                Your score is saved here but has not reached the global board. It will be sent again
+                next time you open the game, until the day after this Daily.
+              </p>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-testid="board-retry"
+                onClick={retryDaily}
+              >
+                Try again now
+              </button>
+            </>
+          ) : null}
+        </StatusBanner>
+        <StatusBanner
+          tone="alert"
+          className="round-meta"
+          as="p"
+          testId="board-status"
+          message={
+            state.boardStatus === 'rejected'
+              ? 'This season is saved on this device, but it did not post to the shared board.'
+              : null
+          }
+        />
         {state.challengeCode && (
           <p className="toast" data-testid="result-challenge-code">
             Challenge code: {state.challengeCode}
@@ -225,8 +236,18 @@ export function ResultCard() {
             Home
           </button>
         </div>
-        {copied && <p className="toast">Copied to clipboard.</p>}
-        {linkCopied && <p className="toast">Challenge link copied.</p>}
+        <StatusBanner
+          tone="status"
+          className="toast"
+          as="p"
+          message={copied ? 'Copied to clipboard.' : null}
+        />
+        <StatusBanner
+          tone="status"
+          className="toast"
+          as="p"
+          message={linkCopied ? 'Challenge link copied.' : null}
+        />
       </div>
     </section>
   );

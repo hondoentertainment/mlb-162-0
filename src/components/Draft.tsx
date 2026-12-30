@@ -15,6 +15,7 @@ import { useGame } from '../state/gameStore';
 import { PlayerPicker } from './PlayerPicker';
 import { RosterBoard } from './RosterBoard';
 import { SpinReels } from './SpinReels';
+import { StatusBanner } from './StatusBanner';
 
 export function Draft() {
   const {
@@ -81,7 +82,7 @@ export function Draft() {
     <section data-testid="draft">
       <div className="draft-header">
         <div>
-          <h2 data-testid="mode-label">{modeLabel}</h2>
+          <h1 data-testid="mode-label">{modeLabel}</h1>
           <div className="round-meta" data-testid="round-meta">
             Round {Math.min(state.round, ROUNDS)} of {ROUNDS}
             {state.lockedFranchiseId && <> · {franchiseName}</>}
@@ -203,38 +204,48 @@ export function Draft() {
                 )}
               </p>
             )}
-            {(needsRedraw || fairEmpty) && (
-              <div className="empty-pool empty-pool-banner" data-testid="empty-pool">
-                <p data-testid="empty-pool-copy">
-                  {emptyPoolCopy(poolKind, !allowsRedraw(state.mode), alreadyOnRoster)}
-                </p>
-                {needsRedraw && (
-                  <>
-                    <p className="empty-pool-hint">Redrawing a new spin — this is not a skip.</p>
-                    <div className="btn-row">
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        data-testid="respin"
-                        onClick={respinEmpty}
-                      >
-                        Redraw now
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-            <PlayerPicker
-              players={spinPlayers}
-              roster={state.roster}
-              showStats={state.showStats}
-              showRatings={state.mode !== 'diamondiq'}
-              salaryMode={state.mode === 'salary'}
-              salaryRemaining={salaryRemaining}
-              onPick={pickPlayer}
-            />
           </>
+        )}
+
+        <StatusBanner
+          tone="status"
+          className="empty-pool empty-pool-banner"
+          testId="empty-pool"
+        >
+          {state.spin && !state.spinning && (needsRedraw || fairEmpty) ? (
+            <>
+              <p data-testid="empty-pool-copy">
+                {emptyPoolCopy(poolKind, !allowsRedraw(state.mode), alreadyOnRoster)}
+              </p>
+              {needsRedraw && (
+                <>
+                  <p className="empty-pool-hint">Redrawing a new spin — this is not a skip.</p>
+                  <div className="btn-row">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      data-testid="respin"
+                      onClick={respinEmpty}
+                    >
+                      Redraw now
+                    </button>
+                  </div>
+                </>
+              )}
+            </>
+          ) : null}
+        </StatusBanner>
+
+        {state.spin && !state.spinning && (
+          <PlayerPicker
+            players={spinPlayers}
+            roster={state.roster}
+            showStats={state.showStats}
+            showRatings={state.mode !== 'diamondiq'}
+            salaryMode={state.mode === 'salary'}
+            salaryRemaining={salaryRemaining}
+            onPick={pickPlayer}
+          />
         )}
       </div>
 

@@ -31,9 +31,9 @@ export function Career() {
 
   return (
     <section data-testid="career">
-      <h2 className="headline" style={{ marginTop: 0 }}>
+      <h1 className="headline" style={{ marginTop: 0 }}>
         Career
-      </h2>
+      </h1>
       <p className="lede">Local stats, every season’s record, and badges on this device.</p>
 
       <div className="stat-grid" data-testid="career-stats">
@@ -76,7 +76,7 @@ export function Career() {
       <DailyHistoryStrip />
       <DisplayNameField />
 
-      <h3 className="subhead">Season log</h3>
+      <h2 className="subhead">Season log</h2>
       <ul className="game-log" data-testid="game-log">
         {gameLog.map((row) => {
           const franchise = row.lockedFranchiseId
@@ -108,7 +108,7 @@ export function Career() {
         {!gameLog.length && <li className="empty-pool">No seasons logged yet.</li>}
       </ul>
 
-      <h3 className="subhead">By mode</h3>
+      <h2 className="subhead">By mode</h2>
       <ul className="mode-stats">
         {MODE_ORDER.map((mode) => {
           const row = career.byMode[mode];
@@ -127,7 +127,7 @@ export function Career() {
         )}
       </ul>
 
-      <h3 className="subhead">Achievements</h3>
+      <h2 className="subhead">Achievements</h2>
       <ul className="achievement-list" data-testid="achievement-list">
         {ACHIEVEMENTS.map((a) => {
           const when = unlocked[a.id];
