@@ -2,7 +2,6 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { utcDateKey } from '../src/game/dailySeed.js';
 import { parsePicks, verifyDailyRun } from '../src/game/verifyRun.js';
 import {
-  compareEntries,
   cors,
   entryFromRun,
   parseBody,
@@ -11,6 +10,7 @@ import {
   rateLimited,
   readTopEntries,
   serverError,
+  setBoardCacheHeaders,
   writeFirstEntry,
 } from './_lib/board.js';
 
@@ -31,16 +31,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (req.method === 'GET') {
+      if (await rateLimited(req, 'read')) {
+        return res.status(429).json({ error: 'Too many requests' });
+      }
       const dateKey = String(req.query.date ?? '');
       if (!DATE_RE.test(dateKey)) {
         return res.status(400).json({ error: 'Invalid date' });
       }
       const entries = await readTopEntries(prefixFor(dateKey), MAX_ENTRIES);
+      setBoardCacheHeaders(res);
       return res.status(200).json({ dateKey, entries: entries.map(publicEntry) });
     }
 
     if (req.method === 'POST') {
-      if (rateLimited(req)) {
+      if (await rateLimited(req, 'write')) {
         return res.status(429).json({ error: 'Too many submissions' });
       }
 
@@ -74,16 +78,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // One attempt a day: a repeat post from the same device (a retry after a
       // dropped connection, say) gets its first entry back, not a new score.
       const prefix = prefixFor(dateKey);
-      const entry = await writeFirstEntry(
+      const { entry, entries } = await writeFirstEntry(
         prefix,
         entryFromRun(id, verified, body.displayName),
+        MAX_ENTRIES,
       );
-      const others = await readTopEntries(prefix, Infinity);
-      const rank = 1 + others.filter((e) => e.id !== id && compareEntries(e, entry) < 0).length;
+      const rank = entries.findIndex((e) => e.id === id) + 1;
 
       return res.status(200).json({
         ok: true,
-        rank,
+        rank: rank || null,
         wins: entry.wins,
         losses: entry.losses,
         gradeLabel: entry.gradeLabel,
