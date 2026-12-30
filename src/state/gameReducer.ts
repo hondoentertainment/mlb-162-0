@@ -20,6 +20,7 @@ import {
 } from '../game/spin';
 import type { Player, RosterSlot, SeasonResult, SpinResult } from '../types/game';
 import type { AchievementId } from '../game/achievements';
+import type { ChallengeBoardEntry } from '../game/challengeBoard';
 import type { SubmittedPick } from '../game/submittedPick';
 
 export type Screen =
@@ -75,6 +76,8 @@ export interface GameState {
   /** The spin each pick was made from, in the same order as `picks`. */
   spins: SpinResult[];
   boardStatus: BoardStatus;
+  /** Entries returned from POST /api/challenge-board so RematchBoard skips a duplicate GET. */
+  challengeEntries: ChallengeBoardEntry[] | null;
   /** The player table could not be fetched, so no game can start. */
   loadFailed: boolean;
 }
@@ -90,7 +93,12 @@ export type Action =
     }
   | { type: 'RESUME'; draft: SavedDraft; roster: RosterSlot[] }
   | { type: 'LOAD_FAILED' }
-  | { type: 'BOARD_STATUS'; status: BoardStatus; dailyRank: number | null }
+  | {
+      type: 'BOARD_STATUS';
+      status: BoardStatus;
+      dailyRank: number | null;
+      challengeEntries?: ChallengeBoardEntry[] | null;
+    }
   | { type: 'SPIN_START' }
   | { type: 'SPIN_DONE'; spin: SpinResult }
   | { type: 'SKIP_TEAM' }
@@ -161,6 +169,7 @@ export const initialState: GameState = {
   picks: [],
   spins: [],
   boardStatus: 'idle',
+  challengeEntries: null,
   loadFailed: false,
 };
 
@@ -243,7 +252,14 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'LOAD_FAILED':
       return { ...state, loadFailed: true };
     case 'BOARD_STATUS':
-      return { ...state, boardStatus: action.status, dailyRank: action.dailyRank };
+      return {
+        ...state,
+        boardStatus: action.status,
+        dailyRank: action.dailyRank,
+        ...(action.challengeEntries !== undefined
+          ? { challengeEntries: action.challengeEntries }
+          : {}),
+      };
     case 'SPIN_START':
       return { ...state, spinning: true };
     case 'SPIN_DONE':
@@ -358,6 +374,7 @@ export function reducer(state: GameState, action: Action): GameState {
         result: action.result,
         madeLeaderboard: action.madeLeaderboard,
         boardStatus: action.boardStatus,
+        challengeEntries: null,
         newAchievements: action.newAchievements,
         screen: 'result',
         lastPick: null,

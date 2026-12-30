@@ -332,6 +332,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
           type: 'BOARD_STATUS',
           status: sent.error ? 'rejected' : 'posted',
           dailyRank: null,
+          challengeEntries: sent.error ? null : (sent.entries ?? null),
         });
       });
     }

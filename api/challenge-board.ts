@@ -2,18 +2,21 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { decodeChallengeSeed, encodeChallengeSeed } from '../src/game/challenge.js';
 import { parsePicks, verifyChallengeRun } from '../src/game/verifyRun.js';
 import {
+  computeRankFromSnapshot,
   cors,
   entryFromRun,
   parseBody,
   parseId,
-  publicEntry,
+  publicSnapshotEntry,
   rateLimited,
-  readTopEntries,
+  readBoardSnapshot,
   serverError,
+  updateBoardSnapshot,
   writeEntry,
 } from './_lib/board.js';
 
 const MAX_ENTRIES = 50;
+const STALE_AFTER_MS = 10_000;
 
 /** Typed codes vary in case and punctuation; every spelling shares one board. */
 function resolveCode(value: unknown): { code: string; seed: number } | null {
@@ -37,8 +40,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === 'GET') {
       const challenge = resolveCode(req.query.code);
       if (!challenge) return res.status(400).json({ error: 'Invalid code' });
-      const entries = await readTopEntries(prefixFor(challenge.code), MAX_ENTRIES);
-      return res.status(200).json({ code: challenge.code, entries: entries.map(publicEntry) });
+      res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=30');
+      const snapshot = await readBoardSnapshot(prefixFor(challenge.code), {
+        maxEntries: MAX_ENTRIES,
+        allowOverwrite: true,
+        isClosed: false,
+        staleAfterMs: STALE_AFTER_MS,
+      });
+      return res.status(200).json({
+        code: challenge.code,
+        entries: snapshot.entries.map(publicSnapshotEntry),
+      });
     }
 
     if (req.method === 'POST') {
@@ -66,15 +78,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const entry = entryFromRun(id, verified, body.displayName);
       await writeEntry(prefix, entry);
 
-      const after = await readTopEntries(prefix, MAX_ENTRIES);
-      const rank = after.findIndex((e) => e.id === id) + 1;
+      const snapshot = await updateBoardSnapshot(prefix, entry, {
+        maxEntries: MAX_ENTRIES,
+        allowOverwrite: true,
+      });
+      const rank = computeRankFromSnapshot(snapshot, entry, { topOnly: true });
 
       return res.status(200).json({
         ok: true,
-        rank: rank || null,
+        rank,
         wins: entry.wins,
         losses: entry.losses,
         gradeLabel: entry.gradeLabel,
+        entries: snapshot.entries.map(publicSnapshotEntry),
       });
     }
 

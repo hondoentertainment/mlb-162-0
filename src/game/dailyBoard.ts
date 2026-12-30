@@ -19,10 +19,34 @@ export function getOrCreateDailyAttemptId(dateKey = utcDateKey()): string {
   return getOrCreateAttemptId(attemptIdKey(dateKey), `d_${dateKey}`);
 }
 
+const LIVE_CACHE_TTL_MS = 15_000;
+const CLOSED_CACHE_TTL_MS = 3_600_000;
+
+interface CachedDailyBoard {
+  entries: GlobalDailyEntry[];
+  fetchedAt: number;
+}
+
+const dailyBoardCache = new Map<string, CachedDailyBoard>();
+
+export function clearDailyBoardCache(dateKey?: string): void {
+  if (dateKey) dailyBoardCache.delete(dateKey);
+  else dailyBoardCache.clear();
+}
+
+function cacheTtlMs(dateKey: string): number {
+  const yesterday = utcDateKey(new Date(Date.now() - 86_400_000));
+  return dateKey < yesterday ? CLOSED_CACHE_TTL_MS : LIVE_CACHE_TTL_MS;
+}
+
 export async function fetchDailyBoard(dateKey = utcDateKey()): Promise<{
   entries: GlobalDailyEntry[];
   error?: string;
 }> {
+  const cached = dailyBoardCache.get(dateKey);
+  if (cached && Date.now() - cached.fetchedAt < cacheTtlMs(dateKey)) {
+    return { entries: cached.entries };
+  }
   try {
     const res = await fetch(`/api/daily?date=${encodeURIComponent(dateKey)}`);
     const data = (await res.json()) as {
@@ -32,7 +56,9 @@ export async function fetchDailyBoard(dateKey = utcDateKey()): Promise<{
     if (!res.ok) {
       return { entries: [], error: data.error ?? 'Board unavailable' };
     }
-    return { entries: data.entries ?? [] };
+    const entries = data.entries ?? [];
+    dailyBoardCache.set(dateKey, { entries, fetchedAt: Date.now() });
+    return { entries };
   } catch {
     return { entries: [], error: 'Board unavailable' };
   }
@@ -64,6 +90,7 @@ export async function submitDailyBoard(input: {
       const retryable = res.status === 429 || res.status >= 500;
       return { error: data.error ?? 'Submit failed', retryable };
     }
+    dailyBoardCache.delete(input.dateKey);
     return { rank: data.rank ?? undefined };
   } catch {
     return { error: 'Submit failed', retryable: true };

@@ -157,7 +157,10 @@ export function ResultCard() {
 
       {/* Wait for the post, so your own run is on the board when it loads. */}
       {state.challengeCode && state.boardStatus !== 'sending' && (
-        <RematchBoard code={state.challengeCode} />
+        <RematchBoard
+          code={state.challengeCode}
+          initialEntries={state.challengeEntries ?? undefined}
+        />
       )}
 
       <div className="panel" style={{ marginTop: '1.5rem' }}>

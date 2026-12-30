@@ -7,15 +7,23 @@ import {
 export function RematchBoard({
   code,
   emptyHint = 'No finishes for this code yet. Be the first.',
+  initialEntries,
 }: {
   code: string;
   emptyHint?: string;
+  initialEntries?: ChallengeBoardEntry[];
 }) {
-  const [entries, setEntries] = useState<ChallengeBoardEntry[]>([]);
+  const [entries, setEntries] = useState<ChallengeBoardEntry[]>(initialEntries ?? []);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialEntries === undefined);
 
   useEffect(() => {
+    if (initialEntries !== undefined) {
+      setEntries(initialEntries);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     void fetchChallengeBoard(code).then((res) => {
@@ -27,7 +35,7 @@ export function RematchBoard({
     return () => {
       cancelled = true;
     };
-  }, [code]);
+  }, [code, initialEntries]);
 
   return (
     <div className="panel rematch-board" data-testid="rematch-board">

@@ -41,7 +41,7 @@ export async function submitChallengeBoard(input: {
   code: string;
   picks: SubmittedPick[];
   displayName?: string;
-}): Promise<{ rank?: number; error?: string }> {
+}): Promise<{ rank?: number; entries?: ChallengeBoardEntry[]; error?: string }> {
   try {
     const res = await fetch('/api/challenge-board', {
       method: 'POST',
@@ -53,9 +53,16 @@ export async function submitChallengeBoard(input: {
         displayName: input.displayName,
       }),
     });
-    const data = (await res.json()) as { rank?: number | null; error?: string };
+    const data = (await res.json()) as {
+      rank?: number | null;
+      entries?: ChallengeBoardEntry[];
+      error?: string;
+    };
     if (!res.ok) return { error: data.error ?? 'Submit failed' };
-    return { rank: data.rank ?? undefined };
+    return {
+      rank: data.rank ?? undefined,
+      ...(Array.isArray(data.entries) ? { entries: data.entries } : {}),
+    };
   } catch {
     return { error: 'Submit failed' };
   }
