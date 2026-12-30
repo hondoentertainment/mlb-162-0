@@ -2,19 +2,21 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { utcDateKey } from '../src/game/dailySeed.js';
 import { parsePicks, verifyDailyRun } from '../src/game/verifyRun.js';
 import {
-  compareEntries,
+  computeRankFromSnapshot,
   cors,
   entryFromRun,
   parseBody,
   parseId,
-  publicEntry,
+  publicSnapshotEntry,
   rateLimited,
-  readTopEntries,
+  readBoardSnapshot,
   serverError,
+  updateBoardSnapshot,
   writeFirstEntry,
 } from './_lib/board.js';
 
 const MAX_ENTRIES = 100;
+const LIVE_STALE_AFTER_MS = 15_000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function prefixFor(dateKey: string): string {
@@ -35,8 +37,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!DATE_RE.test(dateKey)) {
         return res.status(400).json({ error: 'Invalid date' });
       }
-      const entries = await readTopEntries(prefixFor(dateKey), MAX_ENTRIES);
-      return res.status(200).json({ dateKey, entries: entries.map(publicEntry) });
+      const yesterday = utcDateKey(new Date(Date.now() - 86_400_000));
+      const isClosed = dateKey < yesterday;
+      res.setHeader(
+        'Cache-Control',
+        isClosed
+          ? 'public, s-maxage=86400, stale-while-revalidate=604800'
+          : 'public, s-maxage=15, stale-while-revalidate=30',
+      );
+      const snapshot = await readBoardSnapshot(prefixFor(dateKey), {
+        maxEntries: MAX_ENTRIES,
+        allowOverwrite: false,
+        isClosed,
+        staleAfterMs: LIVE_STALE_AFTER_MS,
+      });
+      return res.status(200).json({
+        dateKey,
+        entries: snapshot.entries.map(publicSnapshotEntry),
+      });
     }
 
     if (req.method === 'POST') {
@@ -78,8 +96,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         prefix,
         entryFromRun(id, verified, body.displayName),
       );
-      const others = await readTopEntries(prefix, Infinity);
-      const rank = 1 + others.filter((e) => e.id !== id && compareEntries(e, entry) < 0).length;
+      const snapshot = await updateBoardSnapshot(prefix, entry, {
+        maxEntries: MAX_ENTRIES,
+        allowOverwrite: false,
+      });
+      const rank = computeRankFromSnapshot(snapshot, entry) ?? 1;
 
       return res.status(200).json({
         ok: true,
