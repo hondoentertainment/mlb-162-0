@@ -1,82 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { LEADERBOARD_MIN_WINS } from '../config/constants';
 import { previousUtcDateKey } from '../game/career';
 import { utcDateKey } from '../game/daily';
-import { fetchDailyBoard, type GlobalDailyEntry } from '../game/dailyBoard';
+import { fetchDailyBoard } from '../game/dailyBoard';
 import { loadLeaderboard } from '../game/leaderboard';
+import { useBoardEntries } from '../hooks/useBoardEntries';
+import { BoardList } from './BoardList';
 
 type Tab = 'classic' | 'daily' | 'yesterday';
-
-function DailyList({
-  entries,
-  loading,
-  error,
-  empty,
-}: {
-  entries: GlobalDailyEntry[];
-  loading: boolean;
-  error: string | null;
-  empty: string;
-}) {
-  if (loading) return <div className="panel empty-pool">Loading global board…</div>;
-  if (error) {
-    return <div className="panel empty-pool">{error}. Local daily still saves on this device.</div>;
-  }
-  if (!entries.length) return <div className="panel empty-pool">{empty}</div>;
-  return (
-    <ol className="leaderboard-list">
-      {entries.map((e, i) => (
-        <li key={`${e.createdAt}-${i}`}>
-          <span>{i + 1}</span>
-          <div>
-            <strong>
-              {e.wins}-{e.losses}
-            </strong>{' '}
-            · {e.gradeLabel}
-            {e.displayName && (
-              <div style={{ fontSize: '0.85rem', marginTop: 2 }}>{e.displayName}</div>
-            )}
-            <div style={{ fontSize: '0.8rem', opacity: 0.75, marginTop: 2 }}>
-              {e.rosterNames.slice(0, 3).join(', ')}
-              {e.rosterNames.length > 3 ? '…' : ''}
-            </div>
-          </div>
-          <span style={{ opacity: 0.6, fontSize: '0.8rem' }}>
-            {new Date(e.createdAt).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function Leaderboard() {
   const [tab, setTab] = useState<Tab>('daily');
   const local = loadLeaderboard();
-  const [dailyEntries, setDailyEntries] = useState<GlobalDailyEntry[]>([]);
-  const [dailyError, setDailyError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const today = utcDateKey();
   const yesterday = previousUtcDateKey(today);
   const dateKey = tab === 'yesterday' ? yesterday : today;
-
-  useEffect(() => {
-    if (tab === 'classic') return;
-    let cancelled = false;
-    setLoading(true);
-    void fetchDailyBoard(dateKey).then((res) => {
-      if (cancelled) return;
-      setDailyEntries(res.entries);
-      setDailyError(res.error ?? null);
-      setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [tab, dateKey]);
+  const {
+    entries: dailyEntries,
+    error: dailyError,
+    loading,
+  } = useBoardEntries(fetchDailyBoard, dateKey, tab !== 'classic');
 
   return (
     <section data-testid="leaderboard">
@@ -147,15 +90,18 @@ export function Leaderboard() {
             UTC {dateKey} · same spins for everyone
             {tab === 'yesterday' ? ' · yesterday’s top 10' : ''}
           </p>
-          <DailyList
+          <BoardList
             entries={tab === 'yesterday' ? dailyEntries.slice(0, 10) : dailyEntries}
             loading={loading}
             error={dailyError}
-            empty={
+            loadingText="Loading global board…"
+            errorSuffix="Local daily still saves on this device."
+            emptyText={
               tab === 'yesterday'
                 ? 'No global entries from yesterday.'
                 : 'No global entries yet today. Be the first.'
             }
+            showTimestamp
           />
         </>
       )}
