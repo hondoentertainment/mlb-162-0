@@ -95,4 +95,48 @@ test.describe('classic draft', () => {
     await draftOnePick(page);
     await expect(page.getByTestId('undo-pick')).toHaveCount(0);
   });
+
+  test('shows hero quick share actions and names by default in Classic', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('mode-classic').click();
+    await playFullDraft(page);
+
+    const hero = page.locator('.result-hero');
+    await expect(hero.getByTestId('hero-copy-result')).toBeVisible();
+    await expect(hero.getByTestId('hero-copy-result')).toHaveText('Copy result');
+    await expect(hero.getByTestId('hero-share-card')).toBeVisible();
+    await expect(hero.getByTestId('hero-share-card')).toHaveText('Share card');
+
+    await hero.getByTestId('hero-share-card').click();
+    await expect(page.locator('#share-card-preview canvas')).toBeVisible();
+
+    const toggle = page.getByTestId('share-card-toggle-names');
+    await expect(toggle).toHaveAttribute('data-hide-names', 'false');
+    await expect(toggle).toHaveText('Hide player names');
+  });
+
+  test('defaults Daily share card to spoiler-free tiles with a name toggle', async ({ page }) => {
+    await openApp(page);
+    await page.getByTestId('mode-daily').click();
+    await playFullDraft(page);
+
+    await expect(page.locator('.result-hero').getByTestId('hero-copy-result')).toBeVisible();
+
+    const canvas = page.locator('#share-card-preview canvas');
+    await expect(canvas).toBeVisible();
+
+    const toggle = page.getByTestId('share-card-toggle-names');
+    await expect(toggle).toHaveAttribute('data-hide-names', 'true');
+    await expect(toggle).toHaveText('Show player names');
+
+    const spoilerFreeImage = await canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('data-hide-names', 'false');
+    await expect(toggle).toHaveText('Hide player names');
+
+    await expect
+      .poll(async () => canvas.evaluate((el) => (el as HTMLCanvasElement).toDataURL()))
+      .not.toBe(spoilerFreeImage);
+  });
 });
