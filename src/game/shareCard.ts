@@ -8,6 +8,8 @@ export interface ShareCardInput {
   modeLabel: string;
   rosterNames: string[];
   challengeCode?: string | null;
+  hideNames?: boolean;
+  slotRatings?: number[];
 }
 
 export const SHARE_CARD_WIDTH = 2400;
@@ -23,6 +25,12 @@ const GRADE_ACCENT: Record<string, string> = {
 
 export function gradeAccent(gradeLabel: string): string {
   return GRADE_ACCENT[gradeLabel] ?? '#d4a84b';
+}
+
+/** Matches the 0.6 and 0.4 thresholds from `ratingSquares` in `shareText.ts`. */
+export function ratingTileColor(rating: number): string {
+  if (rating >= 0.6) return '#3d8f5a';
+  return rating >= 0.4 ? '#d4a84b' : '#b54a3a';
 }
 
 export function rosterSlots(names: string[]): { position: Position; name: string }[] {
@@ -164,12 +172,26 @@ export function drawShareCard(input: ShareCardInput): HTMLCanvasElement {
     ctx.textAlign = 'center';
     ctx.fillText(slot.position, x + cellW / 2, gridY + 48);
 
-    ctx.fillStyle = slot.name === 'Open' ? 'rgba(244, 239, 228, 0.45)' : '#faf6ee';
-    ctx.font = '600 26px DM Sans, sans-serif';
-    const lines = wrapName(ctx, slot.name, cellW - 20);
-    lines.forEach((line, li) => {
-      ctx.fillText(line, x + cellW / 2, gridY + 100 + li * 32);
-    });
+    if (input.hideNames) {
+      const rating = input.slotRatings?.[i] ?? 0;
+      const tileSize = 96;
+      const tileX = x + (cellW - tileSize) / 2;
+      const tileY = gridY + 84;
+      ctx.fillStyle = ratingTileColor(rating);
+      roundRect(ctx, tileX, tileY, tileSize, tileSize, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 246, 238, 0.22)';
+      ctx.lineWidth = 2;
+      roundRect(ctx, tileX, tileY, tileSize, tileSize, 16);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = slot.name === 'Open' ? 'rgba(244, 239, 228, 0.45)' : '#faf6ee';
+      ctx.font = '600 26px DM Sans, sans-serif';
+      const lines = wrapName(ctx, slot.name, cellW - 20);
+      lines.forEach((line, li) => {
+        ctx.fillText(line, x + cellW / 2, gridY + 100 + li * 32);
+      });
+    }
     ctx.textAlign = 'left';
   });
 

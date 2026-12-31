@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { POSITIONS } from '../config/constants';
 import { ACHIEVEMENT_BY_ID } from '../game/achievements';
 import { shouldCelebrate } from '../game/celebrate';
 import { challengeShareUrl } from '../game/challenge';
@@ -14,12 +15,16 @@ import { ShareCard } from './ShareCard';
 export function ResultCard() {
   const { state, goHome, startGame, retryDaily, modeLabel, setScreen } = useGame();
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const result = state.result;
   if (!result) return null;
 
   const celebrate = shouldCelebrate(result.gradeId);
   const names = state.roster.map((s) => s.player?.name ?? '—');
+  const slotRatings = POSITIONS.map(
+    (position) => result.contributions.find((c) => c.position === position)?.rating ?? 0,
+  );
   const share = buildShareText({
     result,
     modeLabel,
@@ -32,10 +37,18 @@ export function ResultCard() {
     try {
       await navigator.clipboard.writeText(share);
       setCopied(true);
+      setCopyError(null);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+      setCopyError('Could not copy to clipboard.');
     }
+  };
+
+  const scrollToShareCard = () => {
+    document
+      .getElementById('share-card-preview')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const copyChallengeLink = async () => {
@@ -106,6 +119,30 @@ export function ResultCard() {
             Challenge code: {state.challengeCode}
           </p>
         )}
+        <div
+          className="btn-row"
+          style={{ justifyContent: 'center', marginTop: '1.25rem' }}
+          data-testid="result-hero-actions"
+        >
+          <button
+            type="button"
+            className="btn btn-primary"
+            data-testid="hero-copy-result"
+            onClick={copy}
+          >
+            Copy result
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="hero-share-card"
+            onClick={scrollToShareCard}
+          >
+            Share card
+          </button>
+        </div>
+        {copied && <p className="toast">Copied to clipboard.</p>}
+        {copyError && <p className="round-meta">{copyError}</p>}
       </div>
 
       {state.newAchievements.length > 0 && (
@@ -169,7 +206,9 @@ export function ResultCard() {
           gradeId={result.gradeId}
           modeLabel={modeLabel}
           rosterNames={names}
+          dateKey={state.dateKey}
           challengeCode={state.challengeCode}
+          slotRatings={slotRatings}
         />
       </div>
 
