@@ -8,12 +8,12 @@ import type { RosterSlot } from '../types/game';
 
 /** Play a real Daily draft for `dateKey`, always taking the top available player. */
 function playDaily(dateKey: string): SubmittedPick[] {
-  const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+  const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
   const picks: SubmittedPick[] = [];
 
   for (let round = 1; round <= POSITIONS.length; round++) {
-    const open = roster.filter((s) => !s.player).map((s) => s.position);
-    const drafted = new Set(roster.filter((s) => s.player).map((s) => personKey(s.player!)));
+    const open = roster.filter(s => !s.player).map(s => s.position);
+    const drafted = new Set(roster.filter(s => s.player).map(s => personKey(s.player!)));
     const spin = spinForRound({
       mode: 'daily',
       round,
@@ -26,8 +26,8 @@ function playDaily(dateKey: string): SubmittedPick[] {
     if (!available.length) throw new Error(`No pick available in round ${round}`);
 
     const player = available[0]!;
-    const position = player.positions.find((p) => open.includes(p))!;
-    roster.find((s) => s.position === position)!.player = player;
+    const position = player.positions.find(p => open.includes(p))!;
+    roster.find(s => s.position === position)!.player = player;
     picks.push({ position, playerId: player.id });
   }
 
@@ -40,7 +40,7 @@ describe('daily draft invariants', () => {
   it('never offers the same person twice in one run', () => {
     for (const dateKey of DATES) {
       const picks = playDaily(dateKey);
-      const names = picks.map((p) => PLAYERS.find((x) => x.id === p.playerId)!.name);
+      const names = picks.map(p => PLAYERS.find(x => x.id === p.playerId)!.name);
       expect(new Set(names).size).toBe(names.length);
     }
   });
@@ -48,7 +48,7 @@ describe('daily draft invariants', () => {
   it('fills all nine positions', () => {
     for (const dateKey of DATES) {
       const picks = playDaily(dateKey);
-      expect(new Set(picks.map((p) => p.position)).size).toBe(POSITIONS.length);
+      expect(new Set(picks.map(p => p.position)).size).toBe(POSITIONS.length);
     }
   });
 
@@ -64,7 +64,7 @@ describe('verifyDailyRun', () => {
     expect(out.ok).toBe(true);
     if (!out.ok) return;
     expect(out.result.wins + out.result.losses).toBe(162);
-    expect(out.roster.every((s) => s.player)).toBe(true);
+    expect(out.roster.every(s => s.player)).toBe(true);
   });
 
   it('rejects a roster that was never drawn on that date', () => {
@@ -110,11 +110,11 @@ describe('verifyDailyRun', () => {
 });
 
 function playChallenge(randSeed: number): SubmittedPick[] {
-  const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+  const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
   const picks: SubmittedPick[] = [];
   for (let round = 1; round <= POSITIONS.length; round++) {
-    const open = roster.filter((s) => !s.player).map((s) => s.position);
-    const drafted = new Set(roster.filter((s) => s.player).map((s) => personKey(s.player!)));
+    const open = roster.filter(s => !s.player).map(s => s.position);
+    const drafted = new Set(roster.filter(s => s.player).map(s => personKey(s.player!)));
     const spin = spinForRound({
       mode: 'challenge',
       round,
@@ -125,8 +125,8 @@ function playChallenge(randSeed: number): SubmittedPick[] {
     const available = getAvailablePlayers(spin, open, drafted);
     if (!available.length) throw new Error(`No pick available in round ${round}`);
     const player = available[0]!;
-    const position = player.positions.find((p) => open.includes(p))!;
-    roster.find((s) => s.position === position)!.player = player;
+    const position = player.positions.find(p => open.includes(p))!;
+    roster.find(s => s.position === position)!.player = player;
     picks.push({ position, playerId: player.id });
   }
   return picks;
@@ -138,7 +138,7 @@ describe('verifyChallengeRun', () => {
     const out = verifyChallengeRun(424242, picks);
     expect(out.ok).toBe(true);
     if (!out.ok) return;
-    expect(out.roster.every((s) => s.player)).toBe(true);
+    expect(out.roster.every(s => s.player)).toBe(true);
   });
 
   it('rejects the same picks against a different seed', () => {
@@ -157,8 +157,6 @@ describe('parsePicks', () => {
     expect(parsePicks(null)).toBeNull();
     expect(parsePicks([])).toBeNull();
     expect(parsePicks([{ position: 'DH', playerId: 'x' }])).toBeNull();
-    expect(
-      parsePicks(POSITIONS.map((position) => ({ position, playerId: 42 }))),
-    ).toBeNull();
+    expect(parsePicks(POSITIONS.map(position => ({ position, playerId: 42 })))).toBeNull();
   });
 });

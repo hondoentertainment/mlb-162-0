@@ -17,7 +17,7 @@ export function ContributionChart({ contributions }: { contributions: SlotContri
         Each slot scored against your roster average.
       </p>
       <ul className="contrib-list">
-        {ranked.map((slot) => {
+        {ranked.map(slot => {
           const pct = Math.round(slot.rating * 100);
           const carrying = slot.delta >= 0;
           return (
@@ -33,9 +33,7 @@ export function ContributionChart({ contributions }: { contributions: SlotContri
                 />
               </span>
               <span className={`contrib-delta ${carrying ? 'up' : 'down'}`}>
-                {slot.playerName
-                  ? `${carrying ? '+' : ''}${Math.round(slot.delta * 100)}`
-                  : '—'}
+                {slot.playerName ? `${carrying ? '+' : ''}${Math.round(slot.delta * 100)}` : '—'}
               </span>
             </li>
           );

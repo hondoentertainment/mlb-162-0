@@ -37,7 +37,7 @@ describe('saved draft', () => {
       randSeed: 42,
       showStats: true,
     });
-    expect(state.roster.find((s) => s.position === 'C')?.player?.name).toBe('Yogi Berra');
+    expect(state.roster.find(s => s.position === 'C')?.player?.name).toBe('Yogi Berra');
   });
 
   it('keeps Daily apart from other modes, so neither replaces the other', () => {

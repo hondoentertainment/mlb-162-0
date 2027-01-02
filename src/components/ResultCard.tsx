@@ -19,7 +19,7 @@ export function ResultCard() {
   if (!result) return null;
 
   const celebrate = shouldCelebrate(result.gradeId);
-  const names = state.roster.map((s) => s.player?.name ?? '—');
+  const names = state.roster.map(s => s.player?.name ?? '—');
   const share = buildShareText({
     result,
     modeLabel,
@@ -58,7 +58,11 @@ export function ResultCard() {
           {result.wins}-{result.losses}
         </div>
         <div
-          className={['grade-tag', celebrate ? 'celebrate' : '', result.gradeId === 'perfection' ? 'perfection' : '']
+          className={[
+            'grade-tag',
+            celebrate ? 'celebrate' : '',
+            result.gradeId === 'perfection' ? 'perfection' : '',
+          ]
             .filter(Boolean)
             .join(' ')}
           data-testid="final-grade"
@@ -72,9 +76,7 @@ export function ResultCard() {
         {state.madeLeaderboard && (
           <p className="toast">You made the local all-time board (140+ Classic wins).</p>
         )}
-        {state.dailyRank != null && (
-          <p className="toast">Global daily rank: #{state.dailyRank}</p>
-        )}
+        {state.dailyRank != null && <p className="toast">Global daily rank: #{state.dailyRank}</p>}
         {state.mode === 'daily' && state.boardStatus === 'sending' && (
           <p className="round-meta" data-testid="board-status">
             Posting to the global board…
@@ -112,7 +114,7 @@ export function ResultCard() {
         <div className="panel unlock-panel" data-testid="new-achievements">
           <p className="section-label">New badges</p>
           <ul className="unlock-list">
-            {state.newAchievements.map((id) => (
+            {state.newAchievements.map(id => (
               <li key={id}>
                 <strong>{ACHIEVEMENT_BY_ID[id].title}</strong>
                 <span>{ACHIEVEMENT_BY_ID[id].description}</span>
@@ -126,7 +128,7 @@ export function ResultCard() {
         <div className="panel">
           <p className="section-label">Strengths</p>
           <ul>
-            {result.strengths.map((s) => (
+            {result.strengths.map(s => (
               <li key={s}>{s}</li>
             ))}
           </ul>
@@ -134,7 +136,7 @@ export function ResultCard() {
         <div className="panel">
           <p className="section-label">Weaknesses</p>
           <ul>
-            {result.weaknesses.map((s) => (
+            {result.weaknesses.map(s => (
               <li key={s}>{s}</li>
             ))}
           </ul>
@@ -211,7 +213,7 @@ export function ResultCard() {
                       state.mode!,
                       state.lockedFranchiseId ?? undefined,
                       undefined,
-                      state.lockedDecade ?? undefined,
+                      state.lockedDecade ?? undefined
                     )
               }
             >
@@ -221,7 +223,12 @@ export function ResultCard() {
           <button type="button" className="btn btn-ghost" onClick={() => setScreen('career')}>
             Career
           </button>
-          <button type="button" className="btn btn-ghost" data-testid="result-home" onClick={goHome}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            data-testid="result-home"
+            onClick={goHome}
+          >
             Home
           </button>
         </div>

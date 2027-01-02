@@ -106,7 +106,9 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   color: inherit;
-  transition: border-color 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
 }
 
 .setup-chip:hover {

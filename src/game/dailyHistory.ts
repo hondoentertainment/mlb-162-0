@@ -31,12 +31,12 @@ function parseHistory(raw: string | null): DailyHistoryEntry[] {
     const parsed = JSON.parse(raw) as DailyHistoryEntry[];
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
-      (e) =>
+      e =>
         e &&
         typeof e.dateKey === 'string' &&
         typeof e.wins === 'number' &&
         typeof e.losses === 'number' &&
-        typeof e.gradeLabel === 'string',
+        typeof e.gradeLabel === 'string'
     );
   } catch {
     return [];
@@ -59,7 +59,7 @@ function fromDailyRecord(record: DailyRecord | null): DailyHistoryEntry | null {
 function pruneToWindow(entries: DailyHistoryEntry[], from = utcDateKey()): DailyHistoryEntry[] {
   const allowed = new Set(utcDateKeysBack(DAILY_HISTORY_DAYS, from));
   return entries
-    .filter((e) => allowed.has(e.dateKey))
+    .filter(e => allowed.has(e.dateKey))
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
 }
 
@@ -74,7 +74,7 @@ function readHistoryRaw(): string | null {
 export function loadDailyHistory(from = utcDateKey()): DailyHistoryEntry[] {
   const stored = pruneToWindow(parseHistory(readHistoryRaw()), from);
   const migrated = fromDailyRecord(loadDailyRecord());
-  if (!migrated || stored.some((e) => e.dateKey === migrated.dateKey)) {
+  if (!migrated || stored.some(e => e.dateKey === migrated.dateKey)) {
     return stored;
   }
   return pruneToWindow([...stored, migrated], from);
@@ -90,11 +90,11 @@ export function saveDailyHistory(entries: DailyHistoryEntry[]): void {
 
 export function recordDailyHistory(
   entry: DailyHistoryEntry,
-  from = utcDateKey(),
+  from = utcDateKey()
 ): DailyHistoryEntry[] {
   const next = pruneToWindow(
-    [...loadDailyHistory(from).filter((e) => e.dateKey !== entry.dateKey), entry],
-    from,
+    [...loadDailyHistory(from).filter(e => e.dateKey !== entry.dateKey), entry],
+    from
   );
   saveDailyHistory(next);
   return next;
@@ -107,8 +107,8 @@ export interface DailyHistoryDay {
 }
 
 export function dailyHistoryGrid(from = utcDateKey()): DailyHistoryDay[] {
-  const byDate = new Map(loadDailyHistory(from).map((e) => [e.dateKey, e]));
-  return utcDateKeysBack(DAILY_HISTORY_DAYS, from).map((dateKey) => ({
+  const byDate = new Map(loadDailyHistory(from).map(e => [e.dateKey, e]));
+  return utcDateKeysBack(DAILY_HISTORY_DAYS, from).map(dateKey => ({
     dateKey,
     entry: byDate.get(dateKey) ?? null,
     isToday: dateKey === from,

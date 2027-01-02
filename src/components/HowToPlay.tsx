@@ -21,32 +21,30 @@ export function HowToPlay() {
       <h3>The spin</h3>
       <p>
         Each round, a decade and franchise are drawn at random. You see every player from that
-        team-era — a starting nine plus bench at every club era. Names that fit an open slot sit on top,
-        with Hall of Famers first; filter by remaining position if the list is long. Someone already
-        on your roster stays
-        visible and marked, so a dead Daily or Ironman spin is obvious. Draft one legend into an
-        open eligible position. Nine rounds, nine legends.
+        team-era — a starting nine plus bench at every club era. Names that fit an open slot sit on
+        top, with Hall of Famers first; filter by remaining position if the list is long. Someone
+        already on your roster stays visible and marked, so a dead Daily or Ironman spin is obvious.
+        Draft one legend into an open eligible position. Nine rounds, nine legends.
       </p>
 
       <h3>Skips, redraws, and undo</h3>
       <p>
         Classic, Diamond IQ, and Salary Cap start with one team skip and one decade skip. If a spin
-        has no legal picks for your open slots, those modes redraw automatically (or tap Redraw now).
-        You can also undo the last pick and choose again from that same spin.
+        has no legal picks for your open slots, those modes redraw automatically (or tap Redraw
+        now). You can also undo the last pick and choose again from that same spin.
       </p>
       <p>
-        Daily Challenge, Challenge a friend, and Ironman have no skips, no redraws, and no undo.
-        In the two seeded modes that keeps everyone on the same draws; in Ironman it is the whole
+        Daily Challenge, Challenge a friend, and Ironman have no skips, no redraws, and no undo. In
+        the two seeded modes that keeps everyone on the same draws; in Ironman it is the whole
         point.
       </p>
 
       <h3>Reading the result</h3>
       <p>
-        Every finished season breaks down where the wins came from: each slot is scored against
-        your roster average, so you can see which picks carried the year and which dragged it
-        down. It also shows the best nine we can find in the spins you were dealt. In Challenge
-        you see only its record, because codes get replayed. About one draft in ten has a perfect
-        season in it.
+        Every finished season breaks down where the wins came from: each slot is scored against your
+        roster average, so you can see which picks carried the year and which dragged it down. It
+        also shows the best nine we can find in the spins you were dealt. In Challenge you see only
+        its record, because codes get replayed. About one draft in ten has a perfect season in it.
       </p>
 
       <h3>Leaving mid-draft</h3>
@@ -69,12 +67,12 @@ export function HowToPlay() {
         </li>
         <li>
           <strong>One Franchise</strong> — lock a club, spin decades only, two decade skips.
-          Yankees, Braves, Dodgers, and Red Sox are the deepest books; Orioles, Cardinals,
-          Giants, and Reds are right behind.
+          Yankees, Braves, Dodgers, and Red Sox are the deepest books; Orioles, Cardinals, Giants,
+          and Reds are right behind.
         </li>
         <li>
-          <strong>Era Lock</strong> — lock a decade, spin franchises only. Two team skips, no
-          decade skips.
+          <strong>Era Lock</strong> — lock a decade, spin franchises only. Two team skips, no decade
+          skips.
         </li>
         <li>
           <strong>Ironman</strong> — Classic rules with nothing to fall back on: no skips, no
@@ -82,8 +80,8 @@ export function HowToPlay() {
         </li>
         <li>
           <strong>Daily</strong> — seeded by UTC date. One attempt per day. Results post to the
-          global daily board when available. The last 14 days stay on this device so you can see
-          the streak. Keep it going by playing consecutive UTC days.
+          global daily board when available. The last 14 days stay on this device so you can see the
+          streak. Keep it going by playing consecutive UTC days.
         </li>
         <li>
           <strong>Challenge</strong> — share a code so friends face the same spins. No skips.
@@ -93,10 +91,10 @@ export function HowToPlay() {
 
       <h3>Career & achievements</h3>
       <p>
-        Every finished season updates local career stats, a season log (record, mode, roster),
-        daily streak, and badges. Optional board names appear on Daily and Challenge boards —
-        no account. Dynasty and Perfection get a celebration on the result screen. Progress stays
-        on this device. Add 162-0 to your Home Screen when the tip appears.
+        Every finished season updates local career stats, a season log (record, mode, roster), daily
+        streak, and badges. Optional board names appear on Daily and Challenge boards — no account.
+        Dynasty and Perfection get a celebration on the result screen. Progress stays on this
+        device. Add 162-0 to your Home Screen when the tip appears.
       </p>
 
       <h3>Choosing a franchise</h3>
@@ -119,8 +117,8 @@ export function HowToPlay() {
       <p>Balance beats one superstar and empty slots. Incomplete rosters are capped hard.</p>
       <p>
         Batting and pitching lines are franchise-decade totals from the SABR Lahman Baseball
-        Database, through the 2025 season. Search the pool in Encyclopedia
-        — hide stats there to practice Diamond IQ.
+        Database, through the 2025 season. Search the pool in Encyclopedia — hide stats there to
+        practice Diamond IQ.
       </p>
     </section>
   );

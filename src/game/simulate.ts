@@ -77,25 +77,23 @@ function winsFromStrength(strength: number, filled: number): number {
 }
 
 export function simulateSeason(roster: RosterSlot[]): SeasonResult {
-  const ratings: { position: Position; player: Player | null; rating: number }[] =
-    roster.map((slot) => ({
+  const ratings: { position: Position; player: Player | null; rating: number }[] = roster.map(
+    slot => ({
       position: slot.position,
       player: slot.player,
       rating: slot.player ? playerRating(slot.player, slot.position) : 0,
-    }));
+    })
+  );
 
-  const filled = ratings.filter((r) => r.player).length;
-  const mean =
-    filled === 0
-      ? 0
-      : ratings.reduce((sum, r) => sum + r.rating, 0) / POSITIONS.length;
+  const filled = ratings.filter(r => r.player).length;
+  const mean = filled === 0 ? 0 : ratings.reduce((sum, r) => sum + r.rating, 0) / POSITIONS.length;
 
   // Balance: punish variance / weak links
-  const filledRatings = ratings.filter((r) => r.player).map((r) => r.rating);
+  const filledRatings = ratings.filter(r => r.player).map(r => r.rating);
   const min = filledRatings.length ? Math.min(...filledRatings) : 0;
   const max = filledRatings.length ? Math.max(...filledRatings) : 0;
   const balance = filledRatings.length ? 1 - (max - min) * 0.35 : 0;
-  const legendCount = ratings.filter((r) => r.player && isLegend(r.player)).length;
+  const legendCount = ratings.filter(r => r.player && isLegend(r.player)).length;
   const legendBonus = legendCount * LEGEND_BONUS;
 
   const strength = clamp(mean * 0.8 + min * 0.08 + balance * 0.04 + legendBonus, 0, 1);
@@ -103,7 +101,7 @@ export function simulateSeason(roster: RosterSlot[]): SeasonResult {
   const losses = SEASON_GAMES - wins;
   const grade = gradeForWins(wins);
 
-  const sorted = [...ratings].filter((r) => r.player).sort((a, b) => b.rating - a.rating);
+  const sorted = [...ratings].filter(r => r.player).sort((a, b) => b.rating - a.rating);
   const best = sorted[0] ?? null;
   const worst = [...ratings].sort((a, b) => a.rating - b.rating)[0] ?? null;
 
@@ -115,7 +113,7 @@ export function simulateSeason(roster: RosterSlot[]): SeasonResult {
   }
   if (mean >= 0.65) strengths.push('Elite overall production');
   if (balance >= 0.9) strengths.push('Balanced across the diamond');
-  if (ratings.some((r) => r.position === 'SP' && r.rating >= 0.85)) {
+  if (ratings.some(r => r.position === 'SP' && r.rating >= 0.85)) {
     strengths.push('Ace-level starting pitching');
   }
 
@@ -126,7 +124,7 @@ export function simulateSeason(roster: RosterSlot[]): SeasonResult {
     weaknesses.push(
       worst.player
         ? `Weak link: ${worst.position} (${worst.player.name})`
-        : `Empty ${worst.position}`,
+        : `Empty ${worst.position}`
     );
   }
   if (max - min > 0.35 && filled === POSITIONS.length) {
@@ -135,10 +133,8 @@ export function simulateSeason(roster: RosterSlot[]): SeasonResult {
   if (!strengths.length) strengths.push('A few bright spots to build on');
   if (!weaknesses.length) weaknesses.push('No glaring holes — chase perfection');
 
-  const filledMean = filled
-    ? filledRatings.reduce((sum, r) => sum + r, 0) / filled
-    : 0;
-  const contributions: SlotContribution[] = ratings.map((r) => ({
+  const filledMean = filled ? filledRatings.reduce((sum, r) => sum + r, 0) / filled : 0;
+  const contributions: SlotContribution[] = ratings.map(r => ({
     position: r.position,
     playerName: r.player?.name ?? null,
     rating: r.rating,

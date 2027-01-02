@@ -74,12 +74,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // One attempt a day: a repeat post from the same device (a retry after a
       // dropped connection, say) gets its first entry back, not a new score.
       const prefix = prefixFor(dateKey);
-      const entry = await writeFirstEntry(
-        prefix,
-        entryFromRun(id, verified, body.displayName),
-      );
+      const entry = await writeFirstEntry(prefix, entryFromRun(id, verified, body.displayName));
       const others = await readTopEntries(prefix, Infinity);
-      const rank = 1 + others.filter((e) => e.id !== id && compareEntries(e, entry) < 0).length;
+      const rank = 1 + others.filter(e => e.id !== id && compareEntries(e, entry) < 0).length;
 
       return res.status(200).json({
         ok: true,

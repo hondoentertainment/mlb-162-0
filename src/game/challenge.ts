@@ -15,7 +15,10 @@ export function encodeChallengeSeed(seed: number): string {
 }
 
 export function decodeChallengeSeed(code: string): number | null {
-  const cleaned = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const cleaned = code
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
   if (cleaned.length < 4 || cleaned.length > 10) return null;
   let n = 0;
   for (const ch of cleaned) {
@@ -28,8 +31,7 @@ export function decodeChallengeSeed(code: string): number | null {
 
 export function newChallengeSeed(): number {
   const entropy =
-    (Date.now() ^ Math.floor(Math.random() * 0xffffffff) ^ (performance.now() * 1000)) >>>
-    0;
+    (Date.now() ^ Math.floor(Math.random() * 0xffffffff) ^ (performance.now() * 1000)) >>> 0;
   return entropy || 1;
 }
 
@@ -38,7 +40,7 @@ export function challengeHashParam(code: string): string {
 }
 
 export function parseChallengeFromLocation(
-  loc: Pick<Location, 'hash' | 'search' | 'pathname'> = window.location,
+  loc: Pick<Location, 'hash' | 'search' | 'pathname'> = window.location
 ): string | null {
   const hash = loc.hash.replace(/^#/, '');
   if (hash.startsWith('c=')) {

@@ -8,12 +8,13 @@ import { pickRandom } from './rng.js';
 const POPULATED_KEYS = new Set(POPULATED_KEY_LIST);
 
 function populatedFranchises(decade: Decade) {
-  return franchisesForDecade(decade).filter((f) => POPULATED_KEYS.has(`${f.id}|${decade}`));
+  return franchisesForDecade(decade).filter(f => POPULATED_KEYS.has(`${f.id}|${decade}`));
 }
 
 export function spinDraw(rand: () => number, opts?: { decade?: Decade }): SpinResult {
-  const decadeCandidates = DECADES.filter((d) => populatedFranchises(d).length > 0);
-  const decade = opts?.decade ?? pickRandom(decadeCandidates.length ? decadeCandidates : DECADES, rand);
+  const decadeCandidates = DECADES.filter(d => populatedFranchises(d).length > 0);
+  const decade =
+    opts?.decade ?? pickRandom(decadeCandidates.length ? decadeCandidates : DECADES, rand);
   const pool = populatedFranchises(decade);
   const franchise = pickRandom(pool.length ? pool : FRANCHISES, rand);
   return { decade, franchiseId: franchise.id };
@@ -22,9 +23,9 @@ export function spinDraw(rand: () => number, opts?: { decade?: Decade }): SpinRe
 export function spinNewFranchise(
   rand: () => number,
   decade: Decade,
-  excludeFranchiseId: string,
+  excludeFranchiseId: string
 ): SpinResult {
-  const pool = populatedFranchises(decade).filter((f) => f.id !== excludeFranchiseId);
+  const pool = populatedFranchises(decade).filter(f => f.id !== excludeFranchiseId);
   if (!pool.length) {
     // Fall back to any other populated decade+franchise
     return spinDraw(rand);
@@ -70,26 +71,26 @@ export function playersOnSpin(spin: SpinResult): Player[] {
 export function getAvailablePlayers(
   spin: SpinResult,
   openPositions: string[],
-  drafted: Set<string>,
+  drafted: Set<string>
 ): Player[] {
   return playersOnSpin(spin)
-    .filter((p) => !drafted.has(personKey(p)))
-    .filter((p) => p.positions.some((pos) => openPositions.includes(pos)))
+    .filter(p => !drafted.has(personKey(p)))
+    .filter(p => p.positions.some(pos => openPositions.includes(pos)))
     .sort(comparePlayers);
 }
 
 export function decadesForFranchise(franchiseId: string): Decade[] {
-  return DECADES.filter((d) => POPULATED_KEYS.has(`${franchiseId}|${d}`));
+  return DECADES.filter(d => POPULATED_KEYS.has(`${franchiseId}|${d}`));
 }
 
 export function spinDecadeForFranchise(
   rand: () => number,
   franchiseId: string,
-  excludeDecade?: Decade,
+  excludeDecade?: Decade
 ): SpinResult {
   let decades = decadesForFranchise(franchiseId);
   if (excludeDecade) {
-    const filtered = decades.filter((d) => d !== excludeDecade);
+    const filtered = decades.filter(d => d !== excludeDecade);
     if (filtered.length) decades = filtered;
   }
   const decade = pickRandom(decades.length ? decades : DECADES, rand);
@@ -103,7 +104,7 @@ export function spinWithEligibility(
   drafted: Set<string>,
   attempts = 40,
   lockedFranchiseId?: string | null,
-  lockedDecade?: Decade | null,
+  lockedDecade?: Decade | null
 ): SpinResult {
   const draw = (): SpinResult =>
     lockedFranchiseId
@@ -126,11 +127,9 @@ export function spinWithEligibility(
 
 /** Decades that have at least one populated franchise — the Era Lock menu. */
 export function playableDecades(): Decade[] {
-  return DECADES.filter((decade) =>
-    FRANCHISES.some((f) => POPULATED_KEYS.has(`${f.id}|${decade}`)),
-  );
+  return DECADES.filter(decade => FRANCHISES.some(f => POPULATED_KEYS.has(`${f.id}|${decade}`)));
 }
 
 export function franchisesInDecade(decade: Decade): number {
-  return FRANCHISES.filter((f) => POPULATED_KEYS.has(`${f.id}|${decade}`)).length;
+  return FRANCHISES.filter(f => POPULATED_KEYS.has(`${f.id}|${decade}`)).length;
 }

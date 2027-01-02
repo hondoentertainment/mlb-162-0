@@ -50,7 +50,7 @@ describe('game log', () => {
     const log = loadGameLog();
     expect(log).toHaveLength(GAME_LOG_MAX);
     expect(log[0]?.id).toBe(`g-${GAME_LOG_MAX + 4}`);
-    expect(log.some((row) => row.id === 'g-0')).toBe(false);
+    expect(log.some(row => row.id === 'g-0')).toBe(false);
   });
 
   it('records a season when career stats update', () => {

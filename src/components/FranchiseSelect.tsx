@@ -14,7 +14,7 @@ export function FranchiseSelect() {
         history. Yankees, Braves, Dodgers, and Red Sox are the deepest books if you are chasing a
         high win total.
       </p>
-      <FranchiseChipGrid onPick={(id) => startGame('franchise', id)} />
+      <FranchiseChipGrid onPick={id => startGame('franchise', id)} />
     </section>
   );
 }

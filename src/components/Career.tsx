@@ -1,10 +1,6 @@
 import { MODE_LABELS, type GameMode } from '../config/constants';
 import { FRANCHISE_BY_ID } from '../data/franchises';
-import {
-  ACHIEVEMENTS,
-  loadAchievements,
-  unlockedCount,
-} from '../game/achievements';
+import { ACHIEVEMENTS, loadAchievements, unlockedCount } from '../game/achievements';
 import { displayDailyStreak, loadCareer } from '../game/career';
 import { formatGameLogDate, loadGameLog } from '../game/gameLog';
 import { DailyHistoryStrip } from './DailyHistory';
@@ -26,8 +22,7 @@ export function Career() {
   const gameLog = loadGameLog();
   const unlocked = loadAchievements();
   const streak = displayDailyStreak(career);
-  const avg =
-    career.gamesPlayed > 0 ? Math.round(career.totalWins / career.gamesPlayed) : 0;
+  const avg = career.gamesPlayed > 0 ? Math.round(career.totalWins / career.gamesPlayed) : 0;
 
   return (
     <section data-testid="career">
@@ -78,7 +73,7 @@ export function Career() {
 
       <h3 className="subhead">Season log</h3>
       <ul className="game-log" data-testid="game-log">
-        {gameLog.map((row) => {
+        {gameLog.map(row => {
           const franchise = row.lockedFranchiseId
             ? FRANCHISE_BY_ID[row.lockedFranchiseId]?.name
             : null;
@@ -110,7 +105,7 @@ export function Career() {
 
       <h3 className="subhead">By mode</h3>
       <ul className="mode-stats">
-        {MODE_ORDER.map((mode) => {
+        {MODE_ORDER.map(mode => {
           const row = career.byMode[mode];
           if (!row) return null;
           return (
@@ -129,7 +124,7 @@ export function Career() {
 
       <h3 className="subhead">Achievements</h3>
       <ul className="achievement-list" data-testid="achievement-list">
-        {ACHIEVEMENTS.map((a) => {
+        {ACHIEVEMENTS.map(a => {
           const when = unlocked[a.id];
           return (
             <li key={a.id} className={when ? 'unlocked' : 'locked'} data-testid={`ach-${a.id}`}>

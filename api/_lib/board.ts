@@ -30,7 +30,7 @@ export function rateLimited(req: VercelRequest): boolean {
   const raw = Array.isArray(fwd) ? fwd[0] : fwd;
   const key = (raw ?? 'unknown').split(',')[0]!.trim();
   const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  const recent = (hits.get(key) ?? []).filter(t => now - t < RATE_LIMIT_WINDOW_MS);
   recent.push(now);
   hits.set(key, recent);
   if (hits.size > 5000) hits.clear();
@@ -68,14 +68,14 @@ export function compareEntries(a: BoardEntry, b: BoardEntry): number {
 export async function readTopEntries(prefix: string, limit: number): Promise<BoardEntry[]> {
   const { blobs } = await list({ prefix, limit: 1000 });
   const entries = await Promise.all(
-    blobs.map(async (blob) => {
+    blobs.map(async blob => {
       try {
         const res = await fetch(blob.url, { cache: 'no-store' });
         return res.ok ? ((await res.json()) as BoardEntry) : null;
       } catch {
         return null;
       }
-    }),
+    })
   );
   return entries
     .filter((e): e is BoardEntry => !!e)
@@ -91,7 +91,7 @@ function pathFor(prefix: string, id: string): string {
 export async function writeEntry(
   prefix: string,
   entry: BoardEntry,
-  { allowOverwrite = true } = {},
+  { allowOverwrite = true } = {}
 ): Promise<void> {
   await put(pathFor(prefix, entry.id), JSON.stringify(entry), {
     access: 'public',
@@ -120,7 +120,7 @@ export async function writeFirstEntry(prefix: string, entry: BoardEntry): Promis
 export function entryFromRun(
   id: string,
   run: Extract<VerifyResult, { ok: true }>,
-  rawName: unknown,
+  rawName: unknown
 ): BoardEntry {
   const displayName = typeof rawName === 'string' ? sanitizeDisplayName(rawName) : null;
   return {
@@ -128,7 +128,7 @@ export function entryFromRun(
     wins: run.result.wins,
     losses: run.result.losses,
     gradeLabel: run.result.gradeLabel,
-    rosterNames: run.roster.map((s) => s.player?.name ?? '—'),
+    rosterNames: run.roster.map(s => s.player?.name ?? '—'),
     createdAt: new Date().toISOString(),
     ...(displayName ? { displayName } : {}),
   };

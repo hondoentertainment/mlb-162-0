@@ -258,4 +258,3 @@ export const ROSTER_BENCH = [
   p('Walker Buehler', 'lad', '2020s', 3, 0, 3.02, 1.1, 9.6),
   h('Gavin Lux', 'lad', '2020s', '2B,SS', 2, 0, 0.258, 0.333, 0.404),
 ];
-

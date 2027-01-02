@@ -92,11 +92,6 @@ export function Confetti() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="confetti-canvas"
-      data-testid="confetti"
-      aria-hidden="true"
-    />
+    <canvas ref={canvasRef} className="confetti-canvas" data-testid="confetti" aria-hidden="true" />
   );
 }

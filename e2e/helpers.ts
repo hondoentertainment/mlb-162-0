@@ -23,7 +23,7 @@ export async function spinAndWait(page: Page) {
 export async function draftOnePick(page: Page) {
   for (let attempt = 0; attempt < 12; attempt++) {
     const draftButtons = page.locator(
-      '[data-testid="player-list"] .player-card:not(.unaffordable) [data-testid^="draft-"]',
+      '[data-testid="player-list"] .player-card:not(.unaffordable) [data-testid^="draft-"]'
     );
     if ((await draftButtons.count()) > 0) {
       await draftButtons.last().click();
@@ -65,7 +65,10 @@ export async function draftOnePick(page: Page) {
 /** Finish a draft by spinning and taking a legal pick for each round left */
 export async function playFullDraft(page: Page, rounds = 9) {
   for (let round = 0; round < rounds; round++) {
-    const onResult = await page.getByTestId('result').isVisible().catch(() => false);
+    const onResult = await page
+      .getByTestId('result')
+      .isVisible()
+      .catch(() => false);
     if (onResult) break;
 
     await expect(page.getByTestId('draft')).toBeVisible();

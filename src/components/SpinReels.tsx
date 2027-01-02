@@ -15,13 +15,7 @@ const FAKE_TEAMS = [
   'Astros',
 ];
 
-export function SpinReels({
-  spin,
-  spinning,
-}: {
-  spin: SpinResult | null;
-  spinning: boolean;
-}) {
+export function SpinReels({ spin, spinning }: { spin: SpinResult | null; spinning: boolean }) {
   const [tick, setTick] = useState(0);
   const reducedMotion = useReducedMotion();
   const franchise = spin ? FRANCHISE_BY_ID[spin.franchiseId] : null;
@@ -29,7 +23,7 @@ export function SpinReels({
 
   useEffect(() => {
     if (!animating) return;
-    const id = window.setInterval(() => setTick((t) => t + 1), 70);
+    const id = window.setInterval(() => setTick(t => t + 1), 70);
     return () => window.clearInterval(id);
   }, [animating]);
 

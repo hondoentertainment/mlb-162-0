@@ -28,15 +28,15 @@ export function bestNineFromSpins(spins: readonly SpinResult[]): HindsightNine |
   let frontier = new Map<number, Partial>([[0, { value: 0, picks: [], people: new Set() }]]);
 
   for (const spin of spins) {
-    const options = playersOnSpin(spin).flatMap((player) =>
-      player.positions.map((position) => ({
+    const options = playersOnSpin(spin).flatMap(player =>
+      player.positions.map(position => ({
         player,
         person: personKey(player),
         slot: POSITIONS.indexOf(position),
         value:
           (playerRating(player, position) * 0.8) / POSITIONS.length +
           (isLegend(player) ? LEGEND_BONUS : 0),
-      })),
+      }))
     );
     const next = new Map<number, Partial>();
     for (const [filled, partial] of frontier) {
@@ -60,7 +60,7 @@ export function bestNineFromSpins(spins: readonly SpinResult[]): HindsightNine |
   if (!best) return null;
   const roster: RosterSlot[] = POSITIONS.map((position, slot) => ({
     position,
-    player: best.picks.find((pick) => pick.slot === slot)?.player ?? null,
+    player: best.picks.find(pick => pick.slot === slot)?.player ?? null,
   }));
   return { roster, result: simulateSeason(roster) };
 }

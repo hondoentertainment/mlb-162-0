@@ -15,11 +15,11 @@ const DRAFTS = 400;
 
 function playDraft(seed: number, choose: 'best' | 'random') {
   const rand = mulberry32(seed + 1);
-  const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+  const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
   const spins: SpinResult[] = [];
   for (let round = 1; round <= POSITIONS.length; round++) {
-    const open = roster.filter((s) => !s.player).map((s) => s.position);
-    const drafted = new Set(roster.flatMap((s) => (s.player ? [personKey(s.player)] : [])));
+    const open = roster.filter(s => !s.player).map(s => s.position);
+    const drafted = new Set(roster.flatMap(s => (s.player ? [personKey(s.player)] : [])));
     const spin = spinForRound({
       mode: 'challenge',
       round,
@@ -28,35 +28,35 @@ function playDraft(seed: number, choose: 'best' | 'random') {
       drafted,
     });
     spins.push(spin);
-    const options = getAvailablePlayers(spin, open, drafted).flatMap((player) =>
+    const options = getAvailablePlayers(spin, open, drafted).flatMap(player =>
       player.positions
-        .filter((position) => open.includes(position))
-        .map((position) => ({
+        .filter(position => open.includes(position))
+        .map(position => ({
           player,
           position,
           value: playerRating(player, position) + (isLegend(player) ? 0.15 : 0),
-        })),
+        }))
     );
     const pick =
       choose === 'random'
         ? options[Math.floor(rand() * options.length)]!
         : options.reduce((a, b) => (b.value > a.value ? b : a));
-    roster.find((s) => s.position === pick.position)!.player = pick.player;
+    roster.find(s => s.position === pick.position)!.player = pick.player;
   }
   return { spins, wins: simulateSeason(roster).wins };
 }
 
 const seeds = Array.from({ length: DRAFTS }, (_, i) => (i + 1) * 7919);
 const median = (list: number[]) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]!;
-const share = (list: number[], min: number) => list.filter((w) => w >= min).length / list.length;
+const share = (list: number[], min: number) => list.filter(w => w >= min).length / list.length;
 
 describe('win curve calibration', () => {
-  const strong = seeds.map((seed) => playDraft(seed, 'best'));
-  const strongWins = strong.map((d) => d.wins);
-  const hindsight = strong.map((d) => bestNineFromSpins(d.spins)!.result.wins);
+  const strong = seeds.map(seed => playDraft(seed, 'best'));
+  const strongWins = strong.map(d => d.wins);
+  const hindsight = strong.map(d => bestNineFromSpins(d.spins)!.result.wins);
 
   it('rewards good picks over random ones', () => {
-    const random = median(seeds.map((seed) => playDraft(seed, 'random').wins));
+    const random = median(seeds.map(seed => playDraft(seed, 'random').wins));
     expect(random).toBeLessThan(85);
     expect(median(strongWins)).toBeGreaterThan(random + 30);
     expect(median(strongWins)).toBeGreaterThanOrEqual(100);

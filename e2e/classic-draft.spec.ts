@@ -20,7 +20,7 @@ test.describe('classic draft', () => {
     await expect(canvas).toBeVisible();
     await expect
       .poll(async () =>
-        canvas.evaluate((el) => {
+        canvas.evaluate(el => {
           const ctx = (el as HTMLCanvasElement).getContext('2d')!;
           const px = (x: number, y: number) => Array.from(ctx.getImageData(x, y, 1, 1).data);
           const dark = (c: number[]) => c[0]! < 60 && c[1]! < 80 && c[2]! < 60;
@@ -33,7 +33,7 @@ test.describe('classic draft', () => {
             // Centre of the grade pill: must be the accent colour.
             pill: bright(px(300, 619)),
           };
-        }),
+        })
       )
       .toEqual({ corner: true, open: true, pill: true });
   });
@@ -47,14 +47,14 @@ test.describe('classic draft', () => {
     const listed = Number.parseInt(countText, 10);
     expect(listed).toBeGreaterThan(0);
     await expect(page.getByTestId('player-list').locator('[data-testid^="player-"]')).toHaveCount(
-      listed,
+      listed
     );
     await expect(page.getByText(/All players from this franchise and decade/i)).toBeVisible();
     const hofHeading = page.getByTestId('hof-heading');
     if ((await hofHeading.count()) > 0) {
       await expect(hofHeading).toBeVisible();
       await expect(page.locator('[data-testid="player-list"] .player-card').first()).toHaveClass(
-        /hof-card/,
+        /hof-card/
       );
     }
   });

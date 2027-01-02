@@ -79,7 +79,7 @@ describe('career', () => {
         ...loadCareer(),
         dailyStreak: 4,
         lastDailyDateKey: '2020-01-01',
-      }),
+      })
     );
     expect(displayDailyStreak()).toBe(0);
   });

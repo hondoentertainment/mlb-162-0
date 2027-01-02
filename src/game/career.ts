@@ -63,7 +63,7 @@ export function previousUtcDateKey(dateKey: string): string {
 
 export function nextDailyStreak(
   career: CareerStats,
-  dateKey: string,
+  dateKey: string
 ): { dailyStreak: number; bestDailyStreak: number; lastDailyDateKey: string } {
   if (career.lastDailyDateKey === dateKey) {
     return {
@@ -74,9 +74,7 @@ export function nextDailyStreak(
   }
 
   const streak =
-    career.lastDailyDateKey === previousUtcDateKey(dateKey)
-      ? career.dailyStreak + 1
-      : 1;
+    career.lastDailyDateKey === previousUtcDateKey(dateKey) ? career.dailyStreak + 1 : 1;
 
   return {
     dailyStreak: streak,
@@ -103,10 +101,7 @@ export function recordCareerResult(input: RecordCareerInput): CareerStats {
     bestWins: Math.max(modeStats.bestWins, input.result.wins),
   };
 
-  let dailyPatch: Pick<
-    CareerStats,
-    'dailyStreak' | 'bestDailyStreak' | 'lastDailyDateKey'
-  > = {
+  let dailyPatch: Pick<CareerStats, 'dailyStreak' | 'bestDailyStreak' | 'lastDailyDateKey'> = {
     dailyStreak: career.dailyStreak,
     bestDailyStreak: career.bestDailyStreak,
     lastDailyDateKey: career.lastDailyDateKey,
@@ -121,9 +116,7 @@ export function recordCareerResult(input: RecordCareerInput): CareerStats {
     gamesPlayed: career.gamesPlayed + 1,
     bestWins,
     bestGradeLabel:
-      input.result.wins >= career.bestWins
-        ? input.result.gradeLabel
-        : career.bestGradeLabel,
+      input.result.wins >= career.bestWins ? input.result.gradeLabel : career.bestGradeLabel,
     totalWins: career.totalWins + input.result.wins,
     byMode: { ...career.byMode, [input.mode]: nextMode },
     ...dailyPatch,

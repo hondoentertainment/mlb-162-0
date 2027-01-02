@@ -50,17 +50,19 @@ describe('lahman helpers', () => {
   });
 
   it('rejects tiny samples', () => {
-    expect(battingLine([{ AB: '10', H: '4', '2B': '0', '3B': '0', HR: '0', BB: '0', HBP: '0', SF: '0' }])).toBeNull();
+    expect(
+      battingLine([{ AB: '10', H: '4', '2B': '0', '3B': '0', HR: '0', BB: '0', HBP: '0', SF: '0' }])
+    ).toBeNull();
     expect(pitchingLine([{ IPouts: '12', ER: '1', H: '4', BB: '1', SO: '2' }])).toBeNull();
   });
 
   it('checks career overlap with a decade', () => {
     expect(decadeYearRange('1990s')).toEqual({ start: 1990, end: 1999 });
-    expect(
-      careerOverlapsDecade({ debut: '1995-04-01', finalGame: '2014-09-28' }, '1990s'),
-    ).toBe(true);
-    expect(
-      careerOverlapsDecade({ debut: '2001-04-01', finalGame: '2014-09-28' }, '1990s'),
-    ).toBe(false);
+    expect(careerOverlapsDecade({ debut: '1995-04-01', finalGame: '2014-09-28' }, '1990s')).toBe(
+      true
+    );
+    expect(careerOverlapsDecade({ debut: '2001-04-01', finalGame: '2014-09-28' }, '1990s')).toBe(
+      false
+    );
   });
 });

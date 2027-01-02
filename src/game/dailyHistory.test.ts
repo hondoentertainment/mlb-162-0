@@ -23,15 +23,15 @@ describe('dailyHistory', () => {
   it('upserts one entry per date and drops days outside the window', () => {
     recordDailyHistory(
       { dateKey: '2026-08-15', wins: 110, losses: 52, gradeLabel: 'CONTENDER' },
-      '2026-08-15',
+      '2026-08-15'
     );
     recordDailyHistory(
       { dateKey: '2026-08-15', wins: 120, losses: 42, gradeLabel: 'CONTENDER' },
-      '2026-08-15',
+      '2026-08-15'
     );
     recordDailyHistory(
       { dateKey: '2026-07-01', wins: 90, losses: 72, gradeLabel: 'PLAYOFFS' },
-      '2026-08-15',
+      '2026-08-15'
     );
 
     const history = loadDailyHistory('2026-08-15');
@@ -49,7 +49,7 @@ describe('dailyHistory', () => {
         losses: 61,
         gradeLabel: 'CONTENDER',
         rosterNames: ['A'],
-      }),
+      })
     );
     const history = loadDailyHistory('2026-08-15');
     expect(history).toEqual([
@@ -78,7 +78,7 @@ describe('dailyHistory', () => {
   it('builds a 14-day grid with today marked', () => {
     recordDailyHistory(
       { dateKey: '2026-08-14', wins: 88, losses: 74, gradeLabel: 'PLAYOFFS' },
-      '2026-08-15',
+      '2026-08-15'
     );
     const grid = dailyHistoryGrid('2026-08-15');
     expect(grid).toHaveLength(DAILY_HISTORY_DAYS);

@@ -10,15 +10,14 @@ import type { Player, RosterSlot, SeasonResult } from '../types/game.js';
 export { parsePicks, type SubmittedPick };
 
 export type VerifyResult =
-  | { ok: true; roster: RosterSlot[]; result: SeasonResult }
-  | { ok: false; error: string };
+  { ok: true; roster: RosterSlot[]; result: SeasonResult } | { ok: false; error: string };
 
-const PLAYER_BY_ID: Map<string, Player> = new Map(PLAYERS.map((p) => [p.id, p]));
+const PLAYER_BY_ID: Map<string, Player> = new Map(PLAYERS.map(p => [p.id, p]));
 
 function verifySeededRun(
   mode: 'daily' | 'challenge',
   picks: SubmittedPick[],
-  opts: { dateKey?: string; randSeed?: number },
+  opts: { dateKey?: string; randSeed?: number }
 ): VerifyResult {
   // Server-side there is no bundle to protect, so prime the pool directly.
   if (!isPoolLoaded()) setPool(PLAYERS);
@@ -27,13 +26,13 @@ function verifySeededRun(
     return { ok: false, error: `Expected ${POSITIONS.length} picks` };
   }
 
-  const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+  const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
 
   for (let i = 0; i < picks.length; i++) {
     const pick = picks[i]!;
     const round = i + 1;
 
-    const slot = roster.find((s) => s.position === pick.position);
+    const slot = roster.find(s => s.position === pick.position);
     if (!slot) return { ok: false, error: `Unknown position at round ${round}` };
     if (slot.player) return { ok: false, error: `Position ${pick.position} filled twice` };
 
@@ -43,10 +42,8 @@ function verifySeededRun(
       return { ok: false, error: `${player.name} cannot play ${pick.position}` };
     }
 
-    const open = roster.filter((s) => !s.player).map((s) => s.position);
-    const drafted = new Set(
-      roster.filter((s) => s.player).map((s) => personKey(s.player!)),
-    );
+    const open = roster.filter(s => !s.player).map(s => s.position);
+    const drafted = new Set(roster.filter(s => s.player).map(s => personKey(s.player!)));
     if (drafted.has(personKey(player))) {
       return { ok: false, error: `${player.name} drafted twice` };
     }
@@ -61,7 +58,7 @@ function verifySeededRun(
     });
 
     const available = getAvailablePlayers(spin, open, drafted);
-    if (!available.some((p) => p.id === player.id)) {
+    if (!available.some(p => p.id === player.id)) {
       return { ok: false, error: `${player.name} was not available in round ${round}` };
     }
 

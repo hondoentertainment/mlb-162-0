@@ -20,8 +20,8 @@ vi.mock('@vercel/blob', () => ({
   }),
   list: vi.fn(async ({ prefix }: { prefix: string }) => ({
     blobs: [...store.keys()]
-      .filter((pathname) => pathname.startsWith(prefix))
-      .map((pathname) => ({ pathname, url: `blob:${pathname}` })),
+      .filter(pathname => pathname.startsWith(prefix))
+      .map(pathname => ({ pathname, url: `blob:${pathname}` })),
   })),
 }));
 
@@ -38,18 +38,22 @@ async function call(handler: Handler, req: { method: string; query?: object; bod
   };
   await handler(
     // A new address each time, so the rate limiter stays out of the way.
-    { query: {}, headers: { 'x-forwarded-for': `10.0.0.${++caller}` }, ...req } as unknown as VercelRequest,
-    res as unknown as VercelResponse,
+    {
+      query: {},
+      headers: { 'x-forwarded-for': `10.0.0.${++caller}` },
+      ...req,
+    } as unknown as VercelRequest,
+    res as unknown as VercelResponse
   );
   return out;
 }
 
 function legalPicks(seed: { dateKey: string } | { randSeed: number }, take: 'first' | 'last') {
-  const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+  const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
   const picks: SubmittedPick[] = [];
   for (let round = 1; round <= POSITIONS.length; round++) {
-    const open = roster.filter((s) => !s.player).map((s) => s.position);
-    const drafted = new Set(roster.flatMap((s) => (s.player ? [personKey(s.player)] : [])));
+    const open = roster.filter(s => !s.player).map(s => s.position);
+    const drafted = new Set(roster.flatMap(s => (s.player ? [personKey(s.player)] : [])));
     const spin = spinForRound({
       mode: 'dateKey' in seed ? 'daily' : 'challenge',
       round,
@@ -59,8 +63,8 @@ function legalPicks(seed: { dateKey: string } | { randSeed: number }, take: 'fir
       ...seed,
     });
     const player = getAvailablePlayers(spin, open, drafted).at(take === 'first' ? 0 : -1)!;
-    const position = player.positions.find((p) => open.includes(p))!;
-    roster.find((s) => s.position === position)!.player = player;
+    const position = player.positions.find(p => open.includes(p))!;
+    roster.find(s => s.position === position)!.player = player;
     picks.push({ position, playerId: player.id });
   }
   return picks;
@@ -71,7 +75,7 @@ beforeEach(() => {
   vi.stubEnv('BLOB_READ_WRITE_TOKEN', 'test');
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (url: string) => new Response(store.get(url.replace('blob:', '')))),
+    vi.fn(async (url: string) => new Response(store.get(url.replace('blob:', ''))))
   );
 });
 afterEach(() => {
@@ -153,6 +157,8 @@ describe('/api/challenge-board', () => {
   });
 
   it('rejects a code that is not one', async () => {
-    expect((await call(challengeHandler, { method: 'GET', query: { code: '!!' } })).status).toBe(400);
+    expect((await call(challengeHandler, { method: 'GET', query: { code: '!!' } })).status).toBe(
+      400
+    );
   });
 });

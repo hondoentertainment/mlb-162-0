@@ -1,16 +1,6 @@
 export const SEASON_GAMES = 162;
 
-export const POSITIONS = [
-  'C',
-  '1B',
-  '2B',
-  '3B',
-  'SS',
-  'LF',
-  'CF',
-  'RF',
-  'SP',
-] as const;
+export const POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'SP'] as const;
 
 export type Position = (typeof POSITIONS)[number];
 
@@ -42,14 +32,7 @@ export type Decade = (typeof DECADES)[number];
 export const ROUNDS = POSITIONS.length;
 
 export type GameMode =
-  | 'classic'
-  | 'diamondiq'
-  | 'daily'
-  | 'salary'
-  | 'franchise'
-  | 'challenge'
-  | 'eralock'
-  | 'ironman';
+  'classic' | 'diamondiq' | 'daily' | 'salary' | 'franchise' | 'challenge' | 'eralock' | 'ironman';
 
 export const MODE_LABELS: Record<GameMode, string> = {
   classic: 'Classic',
@@ -70,12 +53,7 @@ export function spinDurationMs(): number {
   return 900;
 }
 
-export type GradeId =
-  | 'perfection'
-  | 'dynasty'
-  | 'contender'
-  | 'playoffs'
-  | 'rebuilding';
+export type GradeId = 'perfection' | 'dynasty' | 'contender' | 'playoffs' | 'rebuilding';
 
 export interface GradeBand {
   id: GradeId;

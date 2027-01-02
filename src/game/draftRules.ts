@@ -41,11 +41,7 @@ export function canRespinEmptyPool(mode: GameMode | null, kind: EmptyPoolKind): 
   return kind !== 'none' && allowsRedraw(mode);
 }
 
-export function emptyPoolCopy(
-  kind: EmptyPoolKind,
-  noRedraw: boolean,
-  alreadyOnRoster = 0,
-): string {
+export function emptyPoolCopy(kind: EmptyPoolKind, noRedraw: boolean, alreadyOnRoster = 0): string {
   if (kind === 'over-cap') {
     return 'Nobody on this spin fits the remaining salary cap.';
   }

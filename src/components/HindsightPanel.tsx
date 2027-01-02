@@ -21,15 +21,13 @@ export function HindsightPanel({
   if (!best) return null;
 
   const missed = best.result.wins - wins;
-  const mine = new Set(roster.flatMap((s) => (s.player ? [personKey(s.player)] : [])));
+  const mine = new Set(roster.flatMap(s => (s.player ? [personKey(s.player)] : [])));
 
   return (
     <div className="panel result-panel" data-testid="hindsight">
       <p className="section-label">The nine you could have had</p>
       {missed <= 0 ? (
-        <p className="round-meta">
-          We found no better nine than yours in these spins.
-        </p>
+        <p className="round-meta">We found no better nine than yours in these spins.</p>
       ) : (
         <>
           <p className="round-meta">

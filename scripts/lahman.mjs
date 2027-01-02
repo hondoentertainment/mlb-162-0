@@ -101,10 +101,13 @@ export function decadeYearRange(decade) {
 
 export function parseCsv(text) {
   // SABR's People and Teams files start with a byte-order mark.
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((line) => line.length);
+  const lines = text
+    .replace(/^\uFEFF/, '')
+    .split(/\r?\n/)
+    .filter(line => line.length);
   if (!lines.length) return [];
   const headers = splitCsvLine(lines[0]);
-  return lines.slice(1).map((line) => {
+  return lines.slice(1).map(line => {
     const cells = splitCsvLine(line);
     const row = {};
     headers.forEach((h, i) => {
@@ -276,14 +279,14 @@ export async function enrichPlayers(players) {
     byLast.set(last, bucket);
   }
 
-  const batByPlayer = groupBy(batting, (r) => r.playerID);
-  const pitByPlayer = groupBy(pitching, (r) => r.playerID);
+  const batByPlayer = groupBy(batting, r => r.playerID);
+  const pitByPlayer = groupBy(pitching, r => r.playerID);
 
   let matched = 0;
   for (const player of players) {
     player.statsSource = 'approx';
     const candidates = nameSplits(player.name).flatMap(({ first, last }) =>
-      (byLast.get(last) ?? []).filter((c) => {
+      (byLast.get(last) ?? []).filter(c => {
         if (!careerOverlapsDecade(c, player.decade)) return false;
         return (
           c._first === first ||
@@ -291,13 +294,13 @@ export async function enrichPlayers(players) {
           first.startsWith(c._first) ||
           (first.length >= 2 && c._first.startsWith(first))
         );
-      }),
+      })
     );
     if (!candidates.length) continue;
 
     const { start, end } = decadeYearRange(player.decade);
-    const inWindow = (rows) =>
-      (rows ?? []).filter((r) => {
+    const inWindow = rows =>
+      (rows ?? []).filter(r => {
         const year = num(r.yearID);
         if (year < start || year > end) return false;
         return ourTeam(r.yearID, r.teamID) === player.franchiseId;
@@ -324,7 +327,7 @@ export async function enrichPlayers(players) {
     if (isPitcher) player.pitching = line;
     else player.batting = line;
     // A two-way player can fill a lineup slot too, so he needs his bat as well.
-    if (isPitcher && player.positions.some((pos) => pos !== 'SP')) {
+    if (isPitcher && player.positions.some(pos => pos !== 'SP')) {
       const bat = battingLine(inWindow(batByPlayer.get(best.cand.playerID)));
       if (bat) player.batting = bat;
     }

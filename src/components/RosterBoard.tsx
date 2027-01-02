@@ -4,7 +4,7 @@ import type { RosterSlot } from '../types/game';
 export function RosterBoard({ roster }: { roster: RosterSlot[] }) {
   return (
     <div className="roster-board" aria-label="Your roster" data-testid="roster-board">
-      {roster.map((slot) => (
+      {roster.map(slot => (
         <div
           key={slot.position}
           className={`slot ${slot.player ? 'filled' : ''}`}

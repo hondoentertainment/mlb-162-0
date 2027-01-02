@@ -5,7 +5,7 @@ import { allPlayers, ensurePool, isPoolLoaded } from '../data/pool';
 import { formatStats } from '../game/formatStats';
 import { useGame } from '../state/gameStore';
 
-const FRANCHISE_NAME = Object.fromEntries(FRANCHISES.map((f) => [f.id, f.shortName]));
+const FRANCHISE_NAME = Object.fromEntries(FRANCHISES.map(f => [f.id, f.shortName]));
 
 export function Encyclopedia() {
   const { setScreen } = useGame();
@@ -22,7 +22,7 @@ export function Encyclopedia() {
     if (!ready) return [];
     const q = query.trim().toLowerCase();
     return allPlayers()
-      .filter((p) => {
+      .filter(p => {
         if (decade !== 'all' && p.decade !== decade) return false;
         if (!q) return true;
         return (
@@ -41,8 +41,8 @@ export function Encyclopedia() {
         Encyclopedia
       </h2>
       <p className="lede">
-        Search the draft pool. Hide numbers to practice Diamond IQ, or leave them on to see
-        Lahman franchise-decade lines.
+        Search the draft pool. Hide numbers to practice Diamond IQ, or leave them on to see Lahman
+        franchise-decade lines.
       </p>
 
       <div className="challenge-row" style={{ marginBottom: '1rem' }}>
@@ -55,7 +55,7 @@ export function Encyclopedia() {
           type="search"
           placeholder="Search name or club"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={e => setQuery(e.target.value)}
           data-testid="pedia-search"
         />
         <label className="sr-only" htmlFor="pedia-decade">
@@ -65,11 +65,11 @@ export function Encyclopedia() {
           id="pedia-decade"
           className="challenge-input"
           value={decade}
-          onChange={(e) => setDecade(e.target.value as Decade | 'all')}
+          onChange={e => setDecade(e.target.value as Decade | 'all')}
           data-testid="pedia-decade"
         >
           <option value="all">All decades</option>
-          {DECADES.map((d) => (
+          {DECADES.map(d => (
             <option key={d} value={d}>
               {d}
             </option>
@@ -78,7 +78,7 @@ export function Encyclopedia() {
         <button
           type="button"
           className={`btn ${hideStats ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setHideStats((v) => !v)}
+          onClick={() => setHideStats(v => !v)}
           aria-pressed={hideStats}
           data-testid="pedia-blind"
         >
@@ -95,14 +95,14 @@ export function Encyclopedia() {
         <div className="empty-pool">No players match that search.</div>
       ) : (
         <ul className="pedia-list" data-testid="pedia-list">
-          {rows.map((p) => (
+          {rows.map(p => (
             <li key={p.id} className="player-card" data-testid={`pedia-${p.id}`}>
               <div className="player-name">{p.name}</div>
               <div className="badges">
                 {p.hof && <span className="badge hof">HOF</span>}
                 <span className="badge">{FRANCHISE_NAME[p.franchiseId] ?? p.franchiseId}</span>
                 <span className="badge">{p.decade}</span>
-                {p.positions.map((pos) => (
+                {p.positions.map(pos => (
                   <span key={pos} className="badge">
                     {pos}
                   </span>
@@ -113,11 +113,7 @@ export function Encyclopedia() {
                   <span className="stats-approx">approx</span>
                 )}
               </div>
-              {!hideStats && (
-                <div className="stats">
-                  {formatStats(p)}
-                </div>
-              )}
+              {!hideStats && <div className="stats">{formatStats(p)}</div>}
             </li>
           ))}
         </ul>

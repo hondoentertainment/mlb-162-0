@@ -3,7 +3,7 @@ export const config = { runtime: 'edge' };
 const CODE_RE = /^[A-Z0-9]{4,10}$/;
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (c) => {
+  return value.replace(/[&<>"']/g, c => {
     switch (c) {
       case '&':
         return '&amp;';

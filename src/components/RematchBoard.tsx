@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  fetchChallengeBoard,
-  type ChallengeBoardEntry,
-} from '../game/challengeBoard';
+import { fetchChallengeBoard, type ChallengeBoardEntry } from '../game/challengeBoard';
 
 export function RematchBoard({
   code,
@@ -18,7 +15,7 @@ export function RematchBoard({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    void fetchChallengeBoard(code).then((res) => {
+    void fetchChallengeBoard(code).then(res => {
       if (cancelled) return;
       setEntries(res.entries);
       setError(res.error ?? null);

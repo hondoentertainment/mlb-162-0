@@ -24,17 +24,17 @@ describe('challenge codes', () => {
 
   it('parses hash and query', () => {
     expect(parseChallengeFromLocation({ hash: '#c=ABCDEF', search: '', pathname: '/' })).toBe(
-      'ABCDEF',
+      'ABCDEF'
     );
     expect(
-      parseChallengeFromLocation({ hash: '', search: '?challenge=XYZ234', pathname: '/' }),
+      parseChallengeFromLocation({ hash: '', search: '?challenge=XYZ234', pathname: '/' })
     ).toBe('XYZ234');
     expect(parseChallengeFromLocation({ hash: '#c=!!', search: '', pathname: '/' })).toBeNull();
   });
 
   it('parses the shareable /c/CODE path', () => {
     expect(parseChallengeFromLocation({ hash: '', search: '', pathname: '/c/ABCDEF' })).toBe(
-      'ABCDEF',
+      'ABCDEF'
     );
     expect(parseChallengeFromLocation({ hash: '', search: '', pathname: '/c/!!' })).toBeNull();
     expect(parseChallengeFromLocation({ hash: '', search: '', pathname: '/' })).toBeNull();
@@ -48,8 +48,8 @@ describe('challenge codes', () => {
 
   it('still accepts legacy hash links', () => {
     const code = encodeChallengeSeed(4242);
-    expect(
-      parseChallengeFromLocation({ hash: `#c=${code}`, search: '', pathname: '/' }),
-    ).toBe(code);
+    expect(parseChallengeFromLocation({ hash: `#c=${code}`, search: '', pathname: '/' })).toBe(
+      code
+    );
   });
 });

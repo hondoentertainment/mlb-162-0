@@ -17,9 +17,7 @@ export interface PendingDaily {
 }
 
 export type DailyPostResult =
-  | { status: 'posted'; rank: number | null }
-  | { status: 'waiting' }
-  | { status: 'rejected' };
+  { status: 'posted'; rank: number | null } | { status: 'waiting' } | { status: 'rejected' };
 
 /** Every waiting run whose board is still open. */
 export function loadPendingDailies(today = utcDateKey()): PendingDaily[] {
@@ -40,7 +38,7 @@ export function loadPendingDailies(today = utcDateKey()): PendingDaily[] {
 }
 
 function withoutDay(dateKey: string): PendingDaily[] {
-  return loadPendingDailies().filter((p) => p.dateKey !== dateKey);
+  return loadPendingDailies().filter(p => p.dateKey !== dateKey);
 }
 
 function store(pending: PendingDaily[]): void {
