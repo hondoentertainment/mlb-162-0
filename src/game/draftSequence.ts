@@ -49,15 +49,12 @@ export function spinForRound(req: SpinRequest): SpinResult {
     drafted,
     40,
     lockedFranchiseId,
-    lockedDecade,
+    lockedDecade
   );
 
   // Modes without a manual redraw keep drawing rather than soft-locking the
   // player on an empty pool. In seeded modes the extra draws stay deterministic.
-  if (
-    !allowsRedraw(req.mode) &&
-    getAvailablePlayers(result, openPositions, drafted).length === 0
-  ) {
+  if (!allowsRedraw(req.mode) && getAvailablePlayers(result, openPositions, drafted).length === 0) {
     for (let i = 0; i < 60; i++) {
       result = spinWithEligibility(
         rand,
@@ -65,7 +62,7 @@ export function spinForRound(req: SpinRequest): SpinResult {
         drafted,
         20,
         lockedFranchiseId,
-        lockedDecade,
+        lockedDecade
       );
       if (getAvailablePlayers(result, openPositions, drafted).length > 0) break;
     }

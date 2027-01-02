@@ -46,9 +46,7 @@ function keyFor(slot: DraftSlot): string {
 
 function isSpin(value: unknown): value is SpinResult {
   const spin = value as SpinResult | null;
-  return (
-    !!spin && typeof spin.franchiseId === 'string' && DECADES.includes(spin.decade)
-  );
+  return !!spin && typeof spin.franchiseId === 'string' && DECADES.includes(spin.decade);
 }
 
 function isSavedDraft(value: unknown): value is SavedDraft {
@@ -59,7 +57,7 @@ function isSavedDraft(value: unknown): value is SavedDraft {
     Object.hasOwn(MODE_LABELS, d.mode) &&
     Array.isArray(d.picks) &&
     d.picks.length <= POSITIONS.length &&
-    d.picks.every((p) => p && POSITIONS.includes(p.position) && typeof p.playerId === 'string') &&
+    d.picks.every(p => p && POSITIONS.includes(p.position) && typeof p.playerId === 'string') &&
     Array.isArray(d.spins) &&
     d.spins.length === d.picks.length &&
     d.spins.every(isSpin) &&

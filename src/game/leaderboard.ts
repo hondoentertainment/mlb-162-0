@@ -14,10 +14,7 @@ export function loadLeaderboard(): LeaderboardEntry[] {
 }
 
 export function saveLeaderboard(entries: LeaderboardEntry[]): void {
-  writeStorage(
-    STORAGE_KEYS.leaderboard,
-    JSON.stringify(entries.slice(0, LEADERBOARD_MAX)),
-  );
+  writeStorage(STORAGE_KEYS.leaderboard, JSON.stringify(entries.slice(0, LEADERBOARD_MAX)));
 }
 
 export function tryAddLeaderboardEntry(entry: LeaderboardEntry): boolean {
@@ -26,5 +23,5 @@ export function tryAddLeaderboardEntry(entry: LeaderboardEntry): boolean {
   list.push(entry);
   list.sort((a, b) => b.wins - a.wins || a.createdAt.localeCompare(b.createdAt));
   saveLeaderboard(list);
-  return list.slice(0, LEADERBOARD_MAX).some((e) => e.id === entry.id);
+  return list.slice(0, LEADERBOARD_MAX).some(e => e.id === entry.id);
 }

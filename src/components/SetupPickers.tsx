@@ -3,11 +3,11 @@ import { decadesForFranchise, franchisesInDecade, playableDecades } from '../gam
 import type { Decade } from '../config/constants';
 
 export function FranchiseChipGrid({ onPick }: { onPick: (franchiseId: string) => void }) {
-  const options = FRANCHISES.filter((f) => decadesForFranchise(f.id).length > 0);
+  const options = FRANCHISES.filter(f => decadesForFranchise(f.id).length > 0);
 
   return (
     <div className="setup-chip-grid" data-testid="franchise-grid">
-      {options.map((f) => (
+      {options.map(f => (
         <button
           key={f.id}
           type="button"
@@ -30,7 +30,7 @@ export function DecadeChipGrid({ onPick }: { onPick: (decade: Decade) => void })
 
   return (
     <div className="setup-chip-grid setup-chip-grid-decades" data-testid="decade-grid">
-      {decades.map((decade) => (
+      {decades.map(decade => (
         <button
           key={decade}
           type="button"

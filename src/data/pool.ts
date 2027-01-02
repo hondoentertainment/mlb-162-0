@@ -34,8 +34,8 @@ export function isPoolLoaded(): boolean {
 export async function ensurePool(): Promise<void> {
   if (players) return;
   loading ??= import('./players.js')
-    .then((mod) => setPool(mod.PLAYERS))
-    .catch((err) => {
+    .then(mod => setPool(mod.PLAYERS))
+    .catch(err => {
       loading = null;
       throw err;
     });

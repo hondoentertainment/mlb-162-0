@@ -44,7 +44,7 @@ export function roundRect(
   y: number,
   w: number,
   h: number,
-  radius: number,
+  radius: number
 ) {
   const r = clampRadius(w, h, radius);
   ctx.beginPath();
@@ -180,11 +180,7 @@ export function drawShareCard(input: ShareCardInput): HTMLCanvasElement {
   return canvas;
 }
 
-export function wrapName(
-  ctx: CanvasRenderingContext2D,
-  name: string,
-  maxWidth: number,
-): string[] {
+export function wrapName(ctx: CanvasRenderingContext2D, name: string, maxWidth: number): string[] {
   const words = name.split(' ');
   if (words.length === 1) return [fitName(ctx, name, maxWidth)];
   const first = words[0]!;
@@ -195,7 +191,7 @@ export function wrapName(
 
 export async function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
+    canvas.toBlob(blob => {
       if (blob) resolve(blob);
       else reject(new Error('Failed to export share card'));
     }, 'image/png');

@@ -80,7 +80,13 @@ a {
   z-index: 0;
   background:
     radial-gradient(ellipse 120% 80% at 50% 110%, rgba(196, 120, 74, 0.35), transparent 55%),
-    radial-gradient(ellipse 90% 60% at 50% 100%, var(--grass-bright) 0%, var(--grass-mid) 35%, var(--grass-deep) 70%, var(--night) 100%),
+    radial-gradient(
+      ellipse 90% 60% at 50% 100%,
+      var(--grass-bright) 0%,
+      var(--grass-mid) 35%,
+      var(--grass-deep) 70%,
+      var(--night) 100%
+    ),
     linear-gradient(180deg, #040c08 0%, var(--night) 40%, var(--grass-deep) 100%);
   pointer-events: none;
 }
@@ -94,8 +100,20 @@ a {
   height: min(140vw, 900px);
   transform: translateX(-50%);
   background:
-    linear-gradient(135deg, transparent 49.5%, rgba(244, 239, 228, 0.22) 49.5%, rgba(244, 239, 228, 0.22) 50.5%, transparent 50.5%),
-    linear-gradient(225deg, transparent 49.5%, rgba(244, 239, 228, 0.22) 49.5%, rgba(244, 239, 228, 0.22) 50.5%, transparent 50.5%),
+    linear-gradient(
+      135deg,
+      transparent 49.5%,
+      rgba(244, 239, 228, 0.22) 49.5%,
+      rgba(244, 239, 228, 0.22) 50.5%,
+      transparent 50.5%
+    ),
+    linear-gradient(
+      225deg,
+      transparent 49.5%,
+      rgba(244, 239, 228, 0.22) 49.5%,
+      rgba(244, 239, 228, 0.22) 50.5%,
+      transparent 50.5%
+    ),
     radial-gradient(circle at 50% 50%, rgba(196, 120, 74, 0.45) 0 8%, transparent 8.5%);
   opacity: 0.55;
   mask-image: radial-gradient(circle at 50% 40%, black 20%, transparent 70%);
@@ -202,7 +220,10 @@ a {
   padding: 0.9rem 1.4rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
 }
 
 .btn:active {
@@ -288,7 +309,10 @@ a {
   border-radius: var(--radius-md);
   padding: var(--space-4);
   color: inherit;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
 }
 
 .mode-card:hover:not(:disabled) {
@@ -524,9 +548,21 @@ a {
 }
 
 @keyframes reelBlur {
-  0% { filter: blur(0); transform: translateY(0); opacity: 1; }
-  50% { filter: blur(3px); transform: translateY(-6px); opacity: 0.55; }
-  100% { filter: blur(0); transform: translateY(0); opacity: 1; }
+  0% {
+    filter: blur(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    filter: blur(3px);
+    transform: translateY(-6px);
+    opacity: 0.55;
+  }
+  100% {
+    filter: blur(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .skip-row {
@@ -555,7 +591,10 @@ a {
   padding: var(--space-3);
   min-height: 72px;
   background: rgba(0, 0, 0, 0.2);
-  transition: border-color 200ms ease, background 200ms ease, transform 220ms ease;
+  transition:
+    border-color 200ms ease,
+    background 200ms ease,
+    transform 220ms ease;
 }
 
 .slot.filled {
@@ -566,8 +605,14 @@ a {
 }
 
 @keyframes slotLock {
-  from { transform: scale(0.96); opacity: 0.5; }
-  to { transform: scale(1); opacity: 1; }
+  from {
+    transform: scale(0.96);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .slot-pos {
@@ -650,7 +695,6 @@ a {
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
-
 
 .player-top {
   display: flex;

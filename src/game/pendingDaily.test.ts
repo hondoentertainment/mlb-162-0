@@ -6,11 +6,14 @@ import { loadPendingDailies, postDaily, savePendingDaily } from './pendingDaily'
 
 const pending = {
   dateKey: utcDateKey(),
-  picks: POSITIONS.map((position) => ({ position, playerId: `p-${position}` })),
+  picks: POSITIONS.map(position => ({ position, playerId: `p-${position}` })),
 };
 
 function respond(status: number, body: unknown) {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify(body), { status }))
+  );
 }
 
 describe('pending Daily', () => {
@@ -27,7 +30,10 @@ describe('pending Daily', () => {
   });
 
   it('waits when offline or the server is failing', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('offline')))
+    );
     expect(await postDaily(pending)).toEqual({ status: 'waiting' });
     respond(503, { error: 'not configured' });
     expect(await postDaily(pending)).toEqual({ status: 'waiting' });

@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { displayDailyStreak, loadCareer } from '../game/career';
-import {
-  decodeChallengeSeed,
-  parseChallengeFromLocation,
-} from '../game/challenge';
+import { decodeChallengeSeed, parseChallengeFromLocation } from '../game/challenge';
 import { MODE_LABELS, ROUNDS } from '../config/constants';
 import { ensurePool } from '../data/pool';
 import { isDailyCompletedToday, loadDailyRecord, utcDateKey } from '../game/daily';
@@ -34,10 +31,10 @@ export function Home() {
   // Today's Daily resumes from its own button. Yesterday's board is still open,
   // so an unfinished one gets a card beside any other unfinished draft.
   const [resumable, setResumable] = useState(() =>
-    (['daily', 'open'] as const).flatMap((slot) => {
+    (['daily', 'open'] as const).flatMap(slot => {
       const draft = loadDraft(slot);
       return draft && draft.dateKey !== today ? [{ slot, draft }] : [];
-    }),
+    })
   );
   const career = loadCareer();
   const streak = displayDailyStreak(career);
@@ -91,9 +88,7 @@ export function Home() {
         162<span>-</span>0
       </h1>
       <h2 className="headline">Draft legends. Chase a perfect season.</h2>
-      <p className="lede">
-        Pick a mode, or lock a club or decade — every start is on this screen.
-      </p>
+      <p className="lede">Pick a mode, or lock a club or decade — every start is on this screen.</p>
 
       {(streak > 0 || career.gamesPlayed > 0) && (
         <p className="career-chip" data-testid="home-career-chip">
@@ -145,7 +140,7 @@ export function Home() {
               data-testid={`discard-${slot}`}
               onClick={() => {
                 clearDraft(slot);
-                setResumable((cards) => cards.filter((card) => card.slot !== slot));
+                setResumable(cards => cards.filter(card => card.slot !== slot));
               }}
             >
               Discard
@@ -230,7 +225,7 @@ export function Home() {
               aria-label="Challenge code"
               data-testid="challenge-input"
               value={challengeCode}
-              onChange={(e) => setChallengeCode(e.target.value.toUpperCase())}
+              onChange={e => setChallengeCode(e.target.value.toUpperCase())}
               maxLength={10}
             />
             <button
@@ -268,7 +263,7 @@ export function Home() {
           </button>
           <p>Lock a club, spin decades only, and build an all-time single-franchise nine.</p>
         </header>
-        <FranchiseChipGrid onPick={(id) => startGame('franchise', id)} />
+        <FranchiseChipGrid onPick={id => startGame('franchise', id)} />
       </section>
 
       <section className="setup-panel" id="era-setup" data-testid="decade-select">
@@ -283,7 +278,7 @@ export function Home() {
           </button>
           <p>Pick one decade and stay there. Two team skips, no decade skips.</p>
         </header>
-        <DecadeChipGrid onPick={(decade) => startEraLock(decade)} />
+        <DecadeChipGrid onPick={decade => startEraLock(decade)} />
       </section>
 
       <DisplayNameField compact />

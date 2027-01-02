@@ -13,7 +13,9 @@ export function isStandaloneDisplay(): boolean {
 export function isIosSafari(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent;
-  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ios =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const webkit = /WebKit/.test(ua);
   // Chrome / Firefox / Edge / Opera on iOS also add to Home Screen via Share.
   return ios && webkit;

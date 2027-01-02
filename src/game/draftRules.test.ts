@@ -46,7 +46,7 @@ describe('draft fairness rules', () => {
         spinning: false,
         availableCount: 0,
         affordableCount: 0,
-      }),
+      })
     ).toBe('no-fits');
     expect(
       emptyPoolKind({
@@ -55,7 +55,7 @@ describe('draft fairness rules', () => {
         spinning: false,
         availableCount: 3,
         affordableCount: 0,
-      }),
+      })
     ).toBe('over-cap');
     expect(
       emptyPoolKind({
@@ -64,7 +64,7 @@ describe('draft fairness rules', () => {
         spinning: false,
         availableCount: 2,
         affordableCount: 2,
-      }),
+      })
     ).toBe('none');
     expect(
       emptyPoolKind({
@@ -73,7 +73,7 @@ describe('draft fairness rules', () => {
         spinning: true,
         availableCount: 0,
         affordableCount: 0,
-      }),
+      })
     ).toBe('none');
   });
 

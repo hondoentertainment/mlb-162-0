@@ -110,9 +110,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
 ];
 
-export const ACHIEVEMENT_BY_ID = Object.fromEntries(
-  ACHIEVEMENTS.map((a) => [a.id, a]),
-) as Record<AchievementId, AchievementDef>;
+export const ACHIEVEMENT_BY_ID = Object.fromEntries(ACHIEVEMENTS.map(a => [a.id, a])) as Record<
+  AchievementId,
+  AchievementDef
+>;
 
 export type UnlockedMap = Partial<Record<AchievementId, string>>;
 
@@ -174,7 +175,7 @@ export function evaluateAchievements(input: EvaluateAchievementsInput): Achievem
   if (input.mode === 'eralock') unlock('eralock_debut');
   if (input.mode === 'ironman') unlock('ironman_debut');
 
-  const hofCount = input.rosterPlayers.filter((p) => p?.hof).length;
+  const hofCount = input.rosterPlayers.filter(p => p?.hof).length;
   if (hofCount >= 5) unlock('hof_five');
 
   if (input.career.gamesPlayed >= 100) unlock('centurion');

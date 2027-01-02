@@ -4,8 +4,8 @@ import { challengeShareUrl } from './challenge.js';
 
 /** One square per slot, C through SP, by how strong the pick was. */
 export function ratingSquares(result: SeasonResult): string {
-  return POSITIONS.map((position) => {
-    const rating = result.contributions.find((c) => c.position === position)?.rating ?? 0;
+  return POSITIONS.map(position => {
+    const rating = result.contributions.find(c => c.position === position)?.rating ?? 0;
     if (rating >= 0.6) return '🟩';
     return rating >= 0.4 ? '🟨' : '🟥';
   }).join('');
@@ -28,8 +28,6 @@ export function buildShareText(input: {
   // away to anyone who has not played yet.
   if (!dateKey && !challengeCode) lines.push(rosterNames.join(' · '));
   lines.push('Can you go 162-0?');
-  lines.push(
-    challengeCode ? challengeShareUrl(challengeCode) : `${window.location.origin}/`,
-  );
+  lines.push(challengeCode ? challengeShareUrl(challengeCode) : `${window.location.origin}/`);
   return lines.join('\n');
 }

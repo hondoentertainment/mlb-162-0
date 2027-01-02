@@ -67,7 +67,7 @@ export function Leaderboard() {
     if (tab === 'classic') return;
     let cancelled = false;
     setLoading(true);
-    void fetchDailyBoard(dateKey).then((res) => {
+    void fetchDailyBoard(dateKey).then(res => {
       if (cancelled) return;
       setDailyEntries(res.entries);
       setDailyError(res.error ?? null);

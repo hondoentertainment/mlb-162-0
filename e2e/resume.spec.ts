@@ -67,10 +67,10 @@ test.describe('Daily posting', () => {
     page,
   }) => {
     let up = false;
-    await page.route('**/api/daily*', (route) =>
+    await page.route('**/api/daily*', route =>
       up
         ? route.fulfill({ json: { ok: true, rank: 4, entries: [] } })
-        : route.abort('internetdisconnected'),
+        : route.abort('internetdisconnected')
     );
     await openApp(page);
     await page.getByTestId('mode-daily').click();
@@ -85,8 +85,8 @@ test.describe('Daily posting', () => {
 
   test('updates the result when the connection returns by itself', async ({ page }) => {
     let up = false;
-    await page.route('**/api/daily*', (route) =>
-      up ? route.fulfill({ json: { ok: true, rank: 2 } }) : route.abort('internetdisconnected'),
+    await page.route('**/api/daily*', route =>
+      up ? route.fulfill({ json: { ok: true, rank: 2 } }) : route.abort('internetdisconnected')
     );
     await openApp(page);
     await page.getByTestId('mode-daily').click();

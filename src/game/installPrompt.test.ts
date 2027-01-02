@@ -1,33 +1,29 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { STORAGE_KEYS } from '../config/constants';
-import {
-  dismissInstallTip,
-  installTipKind,
-  isInstallTipDismissed,
-} from './installPrompt';
+import { dismissInstallTip, installTipKind, isInstallTipDismissed } from './installPrompt';
 
 describe('installTipKind', () => {
   it('hides when already installed or dismissed', () => {
     expect(
-      installTipKind({ standalone: true, dismissed: false, canPrompt: true, iosSafari: true }),
+      installTipKind({ standalone: true, dismissed: false, canPrompt: true, iosSafari: true })
     ).toBe('none');
     expect(
-      installTipKind({ standalone: false, dismissed: true, canPrompt: true, iosSafari: true }),
+      installTipKind({ standalone: false, dismissed: true, canPrompt: true, iosSafari: true })
     ).toBe('none');
   });
 
   it('prefers the native install prompt over iOS copy', () => {
     expect(
-      installTipKind({ standalone: false, dismissed: false, canPrompt: true, iosSafari: true }),
+      installTipKind({ standalone: false, dismissed: false, canPrompt: true, iosSafari: true })
     ).toBe('install');
   });
 
   it('shows iOS Home Screen copy when that is the only path', () => {
     expect(
-      installTipKind({ standalone: false, dismissed: false, canPrompt: false, iosSafari: true }),
+      installTipKind({ standalone: false, dismissed: false, canPrompt: false, iosSafari: true })
     ).toBe('ios');
     expect(
-      installTipKind({ standalone: false, dismissed: false, canPrompt: false, iosSafari: false }),
+      installTipKind({ standalone: false, dismissed: false, canPrompt: false, iosSafari: false })
     ).toBe('none');
   });
 });

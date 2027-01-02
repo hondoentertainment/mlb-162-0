@@ -70,16 +70,16 @@ The Big Red Machine is the reason to lock Cincinnati: Bench, Morgan, Perez, Rose
 
 ## Next tier — still worth locking
 
-| Club | Why it plays |
-|------|----------------|
-| **White Sox** | Go-Go 1950s (Fox, Aparicio, Minoso, Wynn) plus Frank Thomas and Baines. |
-| **Cubs** | Banks, Santo, Williams, Jenkins in the 1960s; Sandberg / Dawson in the 1980s. |
+| Club                  | Why it plays                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **White Sox**         | Go-Go 1950s (Fox, Aparicio, Minoso, Wynn) plus Frank Thomas and Baines.                                                         |
+| **Cubs**              | Banks, Santo, Williams, Jenkins in the 1960s; Sandberg / Dawson in the 1980s.                                                   |
 | **Nationals / Expos** | Carter, Raines, Dawson, Pedro, Vlad, Walker as Montreal; Harper, Soto, Scherzer, Strasburg in the 2010s. Seven eras, not eight. |
-| **Twins** | Killebrew, Carew, Oliva, Puckett, Blyleven. |
-| **Tigers** | Kaline, Trammell, Whitaker, Morris, Cabrera / Verlander later. |
-| **Pirates** | Clemente, Stargell, Parker, Mazeroski. The 1970s nine is the prize. |
-| **Phillies** | Schmidt and Carlton in the 1970s; the 2000s (Utley, Rollins, Howard, Hamels) if you need a modern infield. |
-| **Astros** | Bagwell, Biggio, Ryan, then Altuve / Tucker / Alvarez / Verlander. Seven eras from the 1960s. |
+| **Twins**             | Killebrew, Carew, Oliva, Puckett, Blyleven.                                                                                     |
+| **Tigers**            | Kaline, Trammell, Whitaker, Morris, Cabrera / Verlander later.                                                                  |
+| **Pirates**           | Clemente, Stargell, Parker, Mazeroski. The 1970s nine is the prize.                                                             |
+| **Phillies**          | Schmidt and Carlton in the 1970s; the 2000s (Utley, Rollins, Howard, Hamels) if you need a modern infield.                      |
+| **Astros**            | Bagwell, Biggio, Ryan, then Altuve / Tucker / Alvarez / Verlander. Seven eras from the 1960s.                                   |
 
 ---
 
@@ -99,16 +99,16 @@ Fewer eras, but one or two spins can carry a season.
 
 These are complete (every era fields a nine) but have fewer Hall of Famers and fewer decades. Lock them for a challenge, not for a leaderboard hunt.
 
-| Club | Eras | Hall of Famers in the pool |
-|------|------|----------------------------|
-| Royals | 7 (from 1969) | George Brett |
-| Padres | 7 | Gwynn, Winfield, Hoffman, Alomar, Fingers |
-| Brewers | 6 | Yount, Molitor, Fingers |
-| Blue Jays | 6 | Alomar, Halladay |
-| Diamondbacks | 4 | Randy Johnson |
-| Rockies | 4 | Larry Walker |
-| Rays | 4 | McGriff, Boggs |
-| Marlins | 4 | none in the current catalog |
+| Club         | Eras          | Hall of Famers in the pool                |
+| ------------ | ------------- | ----------------------------------------- |
+| Royals       | 7 (from 1969) | George Brett                              |
+| Padres       | 7             | Gwynn, Winfield, Hoffman, Alomar, Fingers |
+| Brewers      | 6             | Yount, Molitor, Fingers                   |
+| Blue Jays    | 6             | Alomar, Halladay                          |
+| Diamondbacks | 4             | Randy Johnson                             |
+| Rockies      | 4             | Larry Walker                              |
+| Rays         | 4             | McGriff, Boggs                            |
+| Marlins      | 4             | none in the current catalog               |
 
 ---
 
@@ -116,23 +116,23 @@ These are complete (every era fields a nine) but have fewer Hall of Famers and f
 
 In Classic, Daily, or Era Lock you do not pick the club — you hope the reels land here.
 
-| Franchise-decade | Why it is stacked |
-|------------------|-------------------|
-| Dodgers 1950s | Robinson, Campanella, Snider, Reese, Hodges, Newcombe, Furillo |
-| Yankees 1950s | Mantle, Berra, Ford, Rizzuto, Howard |
-| Braves 1990s | Maddux, Glavine, Smoltz, Chipper, McGriff, Justice |
-| Braves 1950s | Aaron, Mathews, Spahn, Schoendienst |
-| Giants 1960s | Mays, McCovey, Marichal, Cepeda, Perry |
-| Mariners 1990s | Griffey, A-Rod, Randy Johnson, Edgar |
-| Reds 1970s | Bench, Morgan, Perez, Rose, Foster |
-| Yankees 1990s–2000s | Jeter, Rivera, A-Rod, Posada, Bernie, Cano |
-| White Sox 1950s | Fox, Aparicio, Minoso, Wynn, Kell |
-| Cubs 1960s | Banks, Santo, Williams, Jenkins |
-| Cardinals 2000s | Pujols, Rolen, Edmonds, Molina |
-| Orioles 1990s | Ripken, Alomar, Mussina, Palmeiro |
-| Expos 1980s | Carter, Raines, Dawson |
-| Dodgers 2020s | Betts, Freeman, Ohtani |
-| Nationals 2010s | Harper, Soto, Scherzer, Strasburg |
+| Franchise-decade    | Why it is stacked                                              |
+| ------------------- | -------------------------------------------------------------- |
+| Dodgers 1950s       | Robinson, Campanella, Snider, Reese, Hodges, Newcombe, Furillo |
+| Yankees 1950s       | Mantle, Berra, Ford, Rizzuto, Howard                           |
+| Braves 1990s        | Maddux, Glavine, Smoltz, Chipper, McGriff, Justice             |
+| Braves 1950s        | Aaron, Mathews, Spahn, Schoendienst                            |
+| Giants 1960s        | Mays, McCovey, Marichal, Cepeda, Perry                         |
+| Mariners 1990s      | Griffey, A-Rod, Randy Johnson, Edgar                           |
+| Reds 1970s          | Bench, Morgan, Perez, Rose, Foster                             |
+| Yankees 1990s–2000s | Jeter, Rivera, A-Rod, Posada, Bernie, Cano                     |
+| White Sox 1950s     | Fox, Aparicio, Minoso, Wynn, Kell                              |
+| Cubs 1960s          | Banks, Santo, Williams, Jenkins                                |
+| Cardinals 2000s     | Pujols, Rolen, Edmonds, Molina                                 |
+| Orioles 1990s       | Ripken, Alomar, Mussina, Palmeiro                              |
+| Expos 1980s         | Carter, Raines, Dawson                                         |
+| Dodgers 2020s       | Betts, Freeman, Ohtani                                         |
+| Nationals 2010s     | Harper, Soto, Scherzer, Strasburg                              |
 
 **Era Lock** players who want star density: lock the **1950s** or **1990s**. The **1970s** is the Big Red Machine / Yankees / Phillies / Red Sox decade. The **2020s** is deep in modern stars and light on HOF badges.
 

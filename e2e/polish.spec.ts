@@ -36,9 +36,7 @@ test.describe('daily history', () => {
       const yKey = yesterday.toISOString().slice(0, 10);
       localStorage.setItem(
         'mlb1620_daily_history',
-        JSON.stringify([
-          { dateKey: yKey, wins: 112, losses: 50, gradeLabel: 'CONTENDER' },
-        ]),
+        JSON.stringify([{ dateKey: yKey, wins: 112, losses: 50, gradeLabel: 'CONTENDER' }])
       );
     });
     await page.goto('/');

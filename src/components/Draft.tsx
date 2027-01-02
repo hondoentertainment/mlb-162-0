@@ -43,7 +43,7 @@ export function Draft() {
 
   const affordableCount = useMemo(() => {
     if (state.mode !== 'salary' || salaryRemaining == null) return availablePlayers.length;
-    return availablePlayers.filter((p) => playerSalary(p) <= salaryRemaining).length;
+    return availablePlayers.filter(p => playerSalary(p) <= salaryRemaining).length;
   }, [availablePlayers, salaryRemaining, state.mode]);
 
   const [coach, setCoach] = useState(() => shouldShowClassicCoach());
@@ -60,7 +60,7 @@ export function Draft() {
   const alreadyOnRoster = useMemo(() => {
     if (!state.spin) return 0;
     const taken = draftedKeys(state.roster);
-    return spinPlayers.filter((p) => taken.has(personKey(p))).length;
+    return spinPlayers.filter(p => taken.has(personKey(p))).length;
   }, [spinPlayers, state.roster, state.spin]);
 
   const autoRespinKey = state.spin
@@ -196,7 +196,11 @@ export function Draft() {
               All players from this {state.lockedFranchiseId ? 'decade' : 'franchise and decade'}
             </p>
             {spinPlayers.length > 0 && (
-              <p className="round-meta" data-testid="spin-pool-count" style={{ marginBottom: '0.75rem' }}>
+              <p
+                className="round-meta"
+                data-testid="spin-pool-count"
+                style={{ marginBottom: '0.75rem' }}
+              >
                 {spinPlayers.length} player{spinPlayers.length === 1 ? '' : 's'}
                 {availablePlayers.length !== spinPlayers.length && (
                   <> · {availablePlayers.length} fit an open slot</>

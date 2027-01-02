@@ -67,7 +67,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await writeEntry(prefix, entry);
 
       const after = await readTopEntries(prefix, MAX_ENTRIES);
-      const rank = after.findIndex((e) => e.id === id) + 1;
+      const rank = after.findIndex(e => e.id === id) + 1;
 
       return res.status(200).json({
         ok: true,

@@ -1,9 +1,4 @@
-import {
-  POSITIONS,
-  type Decade,
-  type GameMode,
-  type Position,
-} from '../config/constants';
+import { POSITIONS, type Decade, type GameMode, type Position } from '../config/constants';
 import { allPlayers } from '../data/pool';
 import { allowsRedraw, canUndoLastPick } from '../game/draftRules';
 import { decodeChallengeSeed, encodeChallengeSeed, newChallengeSeed } from '../game/challenge';
@@ -108,16 +103,16 @@ export type Action =
   | { type: 'RESET' };
 
 export function emptyRoster(): RosterSlot[] {
-  return POSITIONS.map((position) => ({ position, player: null }));
+  return POSITIONS.map(position => ({ position, player: null }));
 }
 
 /** Rebuilds a saved roster, or null if a pick is no longer in the pool. */
 export function rosterFromPicks(picks: SubmittedPick[]): RosterSlot[] | null {
-  const byId = new Map(allPlayers().map((p) => [p.id, p]));
+  const byId = new Map(allPlayers().map(p => [p.id, p]));
   const roster = emptyRoster();
   for (const pick of picks) {
     const player = byId.get(pick.playerId);
-    const slot = roster.find((s) => s.position === pick.position);
+    const slot = roster.find(s => s.position === pick.position);
     if (!player || !slot || slot.player) return null;
     slot.player = player;
   }
@@ -129,12 +124,12 @@ export function createRng(seed: number): () => number {
 }
 
 export function openPositions(roster: RosterSlot[]): Position[] {
-  return roster.filter((s) => !s.player).map((s) => s.position);
+  return roster.filter(s => !s.player).map(s => s.position);
 }
 
 /** Keyed by person so a player cannot be drafted again from a different team-era. */
 export function draftedKeys(roster: RosterSlot[]): Set<string> {
-  return new Set(roster.filter((s) => s.player).map((s) => personKey(s.player!)));
+  return new Set(roster.filter(s => s.player).map(s => personKey(s.player!)));
 }
 
 export const initialState: GameState = {
@@ -200,9 +195,7 @@ export function reducer(state: GameState, action: Action): GameState {
       if (isDaily) {
         seed = dailySeed(dateKey!);
       } else if (isChallenge) {
-        const fromCode = action.challengeCode
-          ? decodeChallengeSeed(action.challengeCode)
-          : null;
+        const fromCode = action.challengeCode ? decodeChallengeSeed(action.challengeCode) : null;
         seed = fromCode ?? newChallengeSeed();
         challengeCode = encodeChallengeSeed(seed);
       } else {
@@ -215,8 +208,7 @@ export function reducer(state: GameState, action: Action): GameState {
         showStats: showsStats(action.mode),
         // Era Lock swaps decade skips for a second team skip; Ironman gets none.
         teamSkips: isIronman || isDaily || isFranchise || isChallenge ? 0 : isEraLock ? 2 : 1,
-        decadeSkips:
-          isIronman || isDaily || isChallenge || isEraLock ? 0 : isFranchise ? 2 : 1,
+        decadeSkips: isIronman || isDaily || isChallenge || isEraLock ? 0 : isFranchise ? 2 : 1,
         randSeed: seed,
         dateKey,
         roster: emptyRoster(),
@@ -270,7 +262,7 @@ export function reducer(state: GameState, action: Action): GameState {
             draftedKeys(state.roster),
             40,
             null,
-            state.lockedDecade,
+            state.lockedDecade
           );
       return {
         ...state,
@@ -293,7 +285,7 @@ export function reducer(state: GameState, action: Action): GameState {
           taken,
           40,
           state.lockedFranchiseId,
-          state.lockedDecade,
+          state.lockedDecade
         );
         const pool = getAvailablePlayers(spin, open, taken);
         if (!pool.length) {
@@ -301,9 +293,9 @@ export function reducer(state: GameState, action: Action): GameState {
           continue;
         }
         if (state.salaryCap == null) break;
-        const spent = rosterSpend(state.roster.map((s) => s.player));
+        const spent = rosterSpend(state.roster.map(s => s.player));
         const remaining = state.salaryCap - spent;
-        if (pool.some((p) => playerSalary(p) <= remaining)) break;
+        if (pool.some(p => playerSalary(p) <= remaining)) break;
         nextSeed += 3;
       }
       return { ...state, spin, randSeed: nextSeed };
@@ -311,16 +303,14 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'PICK': {
       if (!state.spin || draftedKeys(state.roster).has(personKey(action.player))) return state;
       if (state.salaryCap != null) {
-        const spent = rosterSpend(state.roster.map((s) => s.player));
+        const spent = rosterSpend(state.roster.map(s => s.player));
         if (spent + playerSalary(action.player) > state.salaryCap) return state;
       }
       const lastPick = snapshotLastPick(state);
-      const roster = state.roster.map((slot) =>
-        slot.position === action.position
-          ? { ...slot, player: action.player }
-          : slot,
+      const roster = state.roster.map(slot =>
+        slot.position === action.position ? { ...slot, player: action.player } : slot
       );
-      const filled = roster.every((s) => s.player);
+      const filled = roster.every(s => s.player);
       return {
         ...state,
         roster,

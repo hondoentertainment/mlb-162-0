@@ -1,8 +1,4 @@
-import {
-  dailyHistoryGrid,
-  formatHistoryDay,
-  type DailyHistoryDay,
-} from '../game/dailyHistory';
+import { dailyHistoryGrid, formatHistoryDay, type DailyHistoryDay } from '../game/dailyHistory';
 
 function dayLabel(day: DailyHistoryDay): string {
   const name = formatHistoryDay(day.dateKey);
@@ -13,7 +9,7 @@ function dayLabel(day: DailyHistoryDay): string {
 
 export function DailyHistoryStrip({ compact = false }: { compact?: boolean }) {
   const grid = dailyHistoryGrid();
-  const played = grid.filter((d) => d.entry).length;
+  const played = grid.filter(d => d.entry).length;
   if (compact && played === 0) return null;
 
   return (
@@ -30,7 +26,7 @@ export function DailyHistoryStrip({ compact = false }: { compact?: boolean }) {
         </>
       )}
       <ol className="daily-history-strip" aria-label="Daily results for the last 14 days">
-        {grid.map((day) => (
+        {grid.map(day => (
           <li key={day.dateKey}>
             <span
               className={[
@@ -52,9 +48,9 @@ export function DailyHistoryStrip({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <ul className="daily-history-list" data-testid="daily-history-list">
           {grid
-            .filter((d) => d.entry)
+            .filter(d => d.entry)
             .reverse()
-            .map((day) => (
+            .map(day => (
               <li key={day.dateKey}>
                 <strong>{formatHistoryDay(day.dateKey)}</strong>
                 <span>

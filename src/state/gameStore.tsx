@@ -33,13 +33,7 @@ import {
   savePendingDaily,
   type PendingDaily,
 } from '../game/pendingDaily';
-import {
-  clearDraft,
-  loadDraft,
-  saveDraft,
-  slotForMode,
-  type DraftSlot,
-} from '../game/savedDraft';
+import { clearDraft, loadDraft, saveDraft, slotForMode, type DraftSlot } from '../game/savedDraft';
 import { rosterSpend } from '../game/salary';
 import { simulateSeason } from '../game/simulate';
 import { getAvailablePlayers, playersOnSpin } from '../game/spin';
@@ -62,7 +56,7 @@ interface GameContextValue {
     mode: GameMode,
     franchiseId?: string,
     challengeCode?: string,
-    decade?: Decade,
+    decade?: Decade
   ) => void;
   startEraLock: (decade: Decade) => void;
   beginFranchiseSelect: () => void;
@@ -110,10 +104,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
         },
         () => {
           if (mine === generation.current) dispatch({ type: 'LOAD_FAILED' });
-        },
+        }
       );
     },
-    [moveOn],
+    [moveOn]
   );
 
   /** False when a saved pick is no longer in the player pool. */
@@ -130,7 +124,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const resumeDraft = useCallback(
     (slot: DraftSlot) => withPool(() => void resume(slot)),
-    [resume, withPool],
+    [resume, withPool]
   );
 
   const startGame = useCallback(
@@ -143,12 +137,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         dispatch({ type: 'START', mode, franchiseId, challengeCode, decade });
       });
     },
-    [resume, withPool],
+    [resume, withPool]
   );
 
   const startEraLock = useCallback(
     (decade: Decade) => startGame('eralock', undefined, undefined, decade),
-    [startGame],
+    [startGame]
   );
 
   useEffect(() => {
@@ -196,7 +190,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(spinTimer.current);
     spinTimer.current = window.setTimeout(
       () => dispatch({ type: 'SPIN_DONE', spin: result }),
-      spinDurationMs(),
+      spinDurationMs()
     );
   }, [
     state.dateKey,
@@ -230,7 +224,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const retryDaily = useCallback(() => {
-    const pending = loadPendingDailies().find((p) => p.dateKey === state.dateKey);
+    const pending = loadPendingDailies().find(p => p.dateKey === state.dateKey);
     if (pending) void sendDaily(pending);
   }, [sendDaily, state.dateKey]);
 
@@ -247,7 +241,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const flush = async () => {
       for (const pending of loadPendingDailies()) {
         // It may have been sent while an earlier day was in progress.
-        if (!loadPendingDailies().some((p) => p.dateKey === pending.dateKey)) continue;
+        if (!loadPendingDailies().some(p => p.dateKey === pending.dateKey)) continue;
         const onScreen = pending.dateKey === resultDayRef.current;
         await (onScreen ? sendDaily(pending) : postDaily(pending));
       }
@@ -267,7 +261,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const { mode, dateKey, challengeCode, picks } = state;
     if (!mode) return;
     const result = simulateSeason(state.roster);
-    const rosterNames = state.roster.map((s) => s.player?.name ?? '—');
+    const rosterNames = state.roster.map(s => s.player?.name ?? '—');
     const { wins, losses, gradeLabel } = result;
 
     const madeLeaderboard = tryAddLeaderboardEntry({
@@ -306,7 +300,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const newAchievements = evaluateAchievements({
       mode,
       result,
-      rosterPlayers: state.roster.map((s) => s.player),
+      rosterPlayers: state.roster.map(s => s.player),
       career,
     });
     clearDraft(slotForMode(mode));
@@ -326,7 +320,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         code: challengeCode,
         picks,
         displayName: loadDisplayName() || undefined,
-      }).then((sent) => {
+      }).then(sent => {
         if (mine !== generation.current) return;
         dispatch({
           type: 'BOARD_STATUS',
@@ -341,17 +335,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
     moveOn();
     dispatch({ type: 'RESET' });
   }, [moveOn]);
-  const setScreen = useCallback((screen: Screen) => {
-    moveOn();
-    dispatch({ type: 'SET_SCREEN', screen });
-  }, [moveOn]);
-
-  const salarySpent = useMemo(
-    () => rosterSpend(state.roster.map((s) => s.player)),
-    [state.roster],
+  const setScreen = useCallback(
+    (screen: Screen) => {
+      moveOn();
+      dispatch({ type: 'SET_SCREEN', screen });
+    },
+    [moveOn]
   );
-  const salaryRemaining =
-    state.salaryCap != null ? state.salaryCap - salarySpent : null;
+
+  const salarySpent = useMemo(() => rosterSpend(state.roster.map(s => s.player)), [state.roster]);
+  const salaryRemaining = state.salaryCap != null ? state.salaryCap - salarySpent : null;
 
   const spinPlayers = useMemo(() => {
     if (!state.spin) return [];
@@ -360,17 +353,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const availablePlayers = useMemo(() => {
     if (!state.spin) return [];
-    return getAvailablePlayers(
-      state.spin,
-      openPositions(state.roster),
-      draftedKeys(state.roster),
-    );
+    return getAvailablePlayers(state.spin, openPositions(state.roster), draftedKeys(state.roster));
   }, [state.roster, state.spin]);
 
   const franchiseName = state.spin
-    ? FRANCHISE_BY_ID[state.spin.franchiseId]?.name ?? state.spin.franchiseId
+    ? (FRANCHISE_BY_ID[state.spin.franchiseId]?.name ?? state.spin.franchiseId)
     : state.lockedFranchiseId
-      ? FRANCHISE_BY_ID[state.lockedFranchiseId]?.name ?? state.lockedFranchiseId
+      ? (FRANCHISE_BY_ID[state.lockedFranchiseId]?.name ?? state.lockedFranchiseId)
       : '';
 
   const modeLabel = state.mode ? MODE_LABELS[state.mode] : '';
@@ -426,7 +415,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       salaryRemaining,
       modeLabel,
       canUndo,
-    ],
+    ]
   );
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

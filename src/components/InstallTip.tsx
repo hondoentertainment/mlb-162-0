@@ -18,11 +18,21 @@ export function InstallTip() {
       </div>
       <div className="install-tip-actions">
         {kind === 'install' && (
-          <button type="button" className="btn btn-secondary" data-testid="install-accept" onClick={() => void install()}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            data-testid="install-accept"
+            onClick={() => void install()}
+          >
             Install
           </button>
         )}
-        <button type="button" className="btn btn-ghost" data-testid="install-dismiss" onClick={dismiss}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          data-testid="install-dismiss"
+          onClick={dismiss}
+        >
           Not now
         </button>
       </div>

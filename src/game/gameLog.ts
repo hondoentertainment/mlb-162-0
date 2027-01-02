@@ -21,7 +21,7 @@ export function loadGameLog(): GameRecord[] {
     if (!raw) return [];
     const list = JSON.parse(raw) as GameRecord[];
     if (!Array.isArray(list)) return [];
-    return list.filter((row) => row && typeof row.id === 'string' && typeof row.mode === 'string');
+    return list.filter(row => row && typeof row.id === 'string' && typeof row.mode === 'string');
   } catch {
     return [];
   }
@@ -35,7 +35,7 @@ function persist(list: GameRecord[]): void {
     try {
       localStorage.setItem(
         STORAGE_KEYS.gameLog,
-        JSON.stringify(trimmed.slice(0, Math.max(50, Math.floor(GAME_LOG_MAX / 2)))),
+        JSON.stringify(trimmed.slice(0, Math.max(50, Math.floor(GAME_LOG_MAX / 2))))
       );
     } catch {
       /* quota still exceeded — keep memory-only */
@@ -44,7 +44,7 @@ function persist(list: GameRecord[]): void {
 }
 
 export function appendGameRecord(entry: GameRecord): GameRecord[] {
-  const next = [entry, ...loadGameLog().filter((row) => row.id !== entry.id)];
+  const next = [entry, ...loadGameLog().filter(row => row.id !== entry.id)];
   persist(next);
   return loadGameLog();
 }

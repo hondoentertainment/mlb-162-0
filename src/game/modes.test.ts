@@ -9,8 +9,8 @@ describe('Era Lock', () => {
   it('offers only decades that have clubs', () => {
     const decades = playableDecades();
     expect(decades.length).toBeGreaterThan(0);
-    expect(decades.every((d) => DECADES.includes(d))).toBe(true);
-    expect(decades.every((d) => franchisesInDecade(d) > 0)).toBe(true);
+    expect(decades.every(d => DECADES.includes(d))).toBe(true);
+    expect(decades.every(d => franchisesInDecade(d) > 0)).toBe(true);
   });
 
   it('locks the decade in state and drops decade skips for team skips', () => {
@@ -23,7 +23,11 @@ describe('Era Lock', () => {
 
   it('keeps the locked decade when Play again omits a new decade', () => {
     const first = reducer(initialState, { type: 'START', mode: 'eralock', decade: '1990s' });
-    const replay = reducer(first, { type: 'START', mode: 'eralock', decade: first.lockedDecade ?? undefined });
+    const replay = reducer(first, {
+      type: 'START',
+      mode: 'eralock',
+      decade: first.lockedDecade ?? undefined,
+    });
     expect(replay.lockedDecade).toBe('1990s');
     expect(replay.screen).toBe('draft');
   });
@@ -35,13 +39,11 @@ describe('Era Lock', () => {
 
   it('never spins outside the locked decade across a full draft', () => {
     for (const decade of ['1960s', '1990s', '2020s'] as const) {
-      const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+      const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
 
       for (let round = 1; round <= POSITIONS.length; round++) {
-        const open = roster.filter((s) => !s.player).map((s) => s.position);
-        const drafted = new Set(
-          roster.filter((s) => s.player).map((s) => personKey(s.player!)),
-        );
+        const open = roster.filter(s => !s.player).map(s => s.position);
+        const drafted = new Set(roster.filter(s => s.player).map(s => personKey(s.player!)));
         const spin = spinForRound({
           mode: 'eralock',
           round,
@@ -55,8 +57,8 @@ describe('Era Lock', () => {
         const available = getAvailablePlayers(spin, open, drafted);
         if (!available.length) continue;
         const player = available[0]!;
-        const position = player.positions.find((p) => open.includes(p))!;
-        roster.find((s) => s.position === position)!.player = player;
+        const position = player.positions.find(p => open.includes(p))!;
+        roster.find(s => s.position === position)!.player = player;
       }
     }
   });
@@ -86,20 +88,20 @@ describe('Ironman', () => {
       type: 'SPIN_DONE',
       spin: { decade: '1950s', franchiseId: 'nyy' },
     });
-    const open = withSpin.roster.filter((s) => !s.player).map((s) => s.position);
+    const open = withSpin.roster.filter(s => !s.player).map(s => s.position);
     const available = getAvailablePlayers(withSpin.spin!, open, new Set());
     const player = available[0]!;
     const picked = reducer(withSpin, {
       type: 'PICK',
       player,
-      position: player.positions.find((p) => open.includes(p))!,
+      position: player.positions.find(p => open.includes(p))!,
     });
     expect(picked.lastPick).toBeNull();
     expect(reducer(picked, { type: 'UNDO_LAST_PICK' })).toBe(picked);
   });
 
   it('still draws a playable spin rather than soft-locking', () => {
-    const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
+    const roster: RosterSlot[] = POSITIONS.map(position => ({ position, player: null }));
     // Only a pitcher slot left, which is the easiest way to hit an empty pool.
     for (const slot of roster) if (slot.position !== 'SP') slot.player = null;
 

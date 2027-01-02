@@ -1,16 +1,7 @@
 import type { Decade } from '../config/constants.js';
 import type { Franchise } from '../types/game.js';
 
-const ALL: Decade[] = [
-  '1950s',
-  '1960s',
-  '1970s',
-  '1980s',
-  '1990s',
-  '2000s',
-  '2010s',
-  '2020s',
-];
+const ALL: Decade[] = ['1950s', '1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
 
 const from = (start: Decade): Decade[] => {
   const i = ALL.indexOf(start);
@@ -320,10 +311,11 @@ export const FRANCHISES: Franchise[] = [
   },
 ];
 
-export const FRANCHISE_BY_ID = Object.fromEntries(
-  FRANCHISES.map((f) => [f.id, f]),
-) as Record<string, Franchise>;
+export const FRANCHISE_BY_ID = Object.fromEntries(FRANCHISES.map(f => [f.id, f])) as Record<
+  string,
+  Franchise
+>;
 
 export function franchisesForDecade(decade: Decade): Franchise[] {
-  return FRANCHISES.filter((f) => f.decades.includes(decade));
+  return FRANCHISES.filter(f => f.decades.includes(decade));
 }

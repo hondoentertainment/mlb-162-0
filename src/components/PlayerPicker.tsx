@@ -27,13 +27,10 @@ export function PlayerPicker({
   salaryRemaining: number | null;
   onPick: (player: Player, position: Position) => void;
 }) {
-  const open = useMemo(
-    () => new Set(roster.filter((s) => !s.player).map((s) => s.position)),
-    [roster],
-  );
+  const open = useMemo(() => new Set(roster.filter(s => !s.player).map(s => s.position)), [roster]);
   const drafted = useMemo(
-    () => new Set(roster.filter((s) => s.player).map((s) => personKey(s.player!))),
-    [roster],
+    () => new Set(roster.filter(s => s.player).map(s => personKey(s.player!))),
+    [roster]
   );
   const [filter, setFilter] = useState<Position | 'all'>('all');
   const [showRest, setShowRest] = useState(false);
@@ -50,7 +47,7 @@ export function PlayerPicker({
         already.push(player);
         continue;
       }
-      const eligible = player.positions.filter((p) => open.has(p));
+      const eligible = player.positions.filter(p => open.has(p));
       if (eligible.length) available.push(player);
       else rest.push(player);
     }
@@ -64,7 +61,7 @@ export function PlayerPicker({
   const filteredAvailable =
     filter === 'all'
       ? groups.available
-      : groups.available.filter((p) => p.positions.includes(filter));
+      : groups.available.filter(p => p.positions.includes(filter));
 
   if (!players.length) {
     return (
@@ -75,7 +72,7 @@ export function PlayerPicker({
   }
 
   const renderCard = (player: Player, kind: 'available' | 'already' | 'rest') => {
-    const eligible = player.positions.filter((p) => open.has(p));
+    const eligible = player.positions.filter(p => open.has(p));
     const salary = playerSalary(player);
     const unaffordable = salaryMode && salaryRemaining != null && salary > salaryRemaining;
     const already = kind === 'already';
@@ -99,7 +96,7 @@ export function PlayerPicker({
               )}
               {showRatings && player.hof && <span className="badge hof">HOF</span>}
               {salaryMode && <span className="badge salary">{formatSalary(salary)}</span>}
-              {player.positions.map((p) => (
+              {player.positions.map(p => (
                 <span key={p} className={`badge${open.has(p) ? ' badge-open' : ''}`}>
                   {p}
                 </span>
@@ -127,7 +124,7 @@ export function PlayerPicker({
           </div>
         ) : (
           <div className="pos-picks">
-            {eligible.map((pos) => (
+            {eligible.map(pos => (
               <button
                 key={pos}
                 type="button"
@@ -144,10 +141,10 @@ export function PlayerPicker({
   };
 
   const openList = [...open];
-  const availableHof = showRatings ? filteredAvailable.filter((p) => p.hof) : [];
-  const availableOthers = showRatings ? filteredAvailable.filter((p) => !p.hof) : filteredAvailable;
-  const restHof = showRatings ? groups.rest.filter((p) => p.hof) : [];
-  const restOthers = showRatings ? groups.rest.filter((p) => !p.hof) : groups.rest;
+  const availableHof = showRatings ? filteredAvailable.filter(p => p.hof) : [];
+  const availableOthers = showRatings ? filteredAvailable.filter(p => !p.hof) : filteredAvailable;
+  const restHof = showRatings ? groups.rest.filter(p => p.hof) : [];
+  const restOthers = showRatings ? groups.rest.filter(p => !p.hof) : groups.rest;
 
   return (
     <div className="player-list" data-testid="player-list">
@@ -160,7 +157,7 @@ export function PlayerPicker({
           >
             All fits
           </button>
-          {openList.map((pos) => (
+          {openList.map(pos => (
             <button
               key={pos}
               type="button"
@@ -178,9 +175,9 @@ export function PlayerPicker({
           Hall of Fame
         </p>
       )}
-      {availableHof.map((p) => renderCard(p, 'available'))}
-      {availableOthers.map((p) => renderCard(p, 'available'))}
-      {groups.already.map((p) => renderCard(p, 'already'))}
+      {availableHof.map(p => renderCard(p, 'available'))}
+      {availableOthers.map(p => renderCard(p, 'available'))}
+      {groups.already.map(p => renderCard(p, 'already'))}
 
       {groups.rest.length > 0 && (
         <div className="player-rest">
@@ -188,7 +185,7 @@ export function PlayerPicker({
             type="button"
             className="btn btn-ghost"
             data-testid="toggle-rest"
-            onClick={() => setShowRest((v) => !v)}
+            onClick={() => setShowRest(v => !v)}
           >
             {showRest ? 'Hide' : 'Show'} {groups.rest.length} who do not fit an open slot
           </button>
@@ -197,8 +194,8 @@ export function PlayerPicker({
               Hall of Fame
             </p>
           )}
-          {showRest && restHof.map((p) => renderCard(p, 'rest'))}
-          {showRest && restOthers.map((p) => renderCard(p, 'rest'))}
+          {showRest && restHof.map(p => renderCard(p, 'rest'))}
+          {showRest && restOthers.map(p => renderCard(p, 'rest'))}
         </div>
       )}
     </div>

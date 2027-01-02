@@ -31,7 +31,7 @@ export function DisplayNameField({ compact = false }: { compact?: boolean }) {
           data-testid="display-name-input"
           value={value}
           maxLength={20}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={e => setValue(e.target.value)}
         />
         <button type="button" className="btn btn-secondary" onClick={persist}>
           Save

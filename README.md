@@ -32,11 +32,11 @@ An unfinished draft survives a refresh: Home offers to resume it, and an unfinis
 
 `src/game/simulate.ts` turns a roster into wins. `src/game/calibration.test.ts` plays seeded drafts and fails if the grades drift out of reach. Over 3,000 seeded drafts:
 
-| Drafting | Median wins | 140+ | 162-0 |
-|---|---|---|---|
-| Random legal picks | 62 | 0% | 0% |
-| Highest-rated pick every round | 112 | 12% | 1.7% |
-| Best nine found in hindsight | 139 | 49% | 9.7% |
+| Drafting                       | Median wins | 140+ | 162-0 |
+| ------------------------------ | ----------- | ---- | ----- |
+| Random legal picks             | 62          | 0%   | 0%    |
+| Highest-rated pick every round | 112         | 12%  | 1.7%  |
+| Best nine found in hindsight   | 139         | 49%  | 9.7%  |
 
 ## Career
 

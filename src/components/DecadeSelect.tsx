@@ -13,7 +13,7 @@ export function DecadeSelect() {
         Every spin stays inside one decade. Two team skips, no decade skips — build the best nine
         that era ever produced.
       </p>
-      <DecadeChipGrid onPick={(decade) => startEraLock(decade)} />
+      <DecadeChipGrid onPick={decade => startEraLock(decade)} />
     </section>
   );
 }
