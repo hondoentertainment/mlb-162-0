@@ -30,4 +30,11 @@ describe('buildShareText', () => {
     expect(challenge).not.toContain('Yogi');
     expect(challenge).toContain('ABCDEF');
   });
+
+  it('says how the run did against the House', () => {
+    expect(buildShareText({ ...base, houseWins: 112 })).toContain('Beat the House (112-50)');
+    expect(buildShareText({ ...base, houseWins: 120 })).toContain('Tied the House');
+    expect(buildShareText({ ...base, houseWins: 130 })).toContain('Lost to the House');
+    expect(buildShareText(base)).not.toContain('House');
+  });
 });

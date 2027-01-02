@@ -3,6 +3,7 @@ import {
   fetchChallengeBoard,
   type ChallengeBoardEntry,
 } from '../game/challengeBoard';
+import { HouseLine } from './House';
 
 export function RematchBoard({
   code,
@@ -32,6 +33,7 @@ export function RematchBoard({
   return (
     <div className="panel rematch-board" data-testid="rematch-board">
       <p className="section-label">Rematch board · {code}</p>
+      <HouseLine seeded={{ challengeCode: code }} />
       {loading && <p className="empty-pool">Loading friends’ records…</p>}
       {!loading && error && (
         <p className="empty-pool">{error}. Local play still works; the shared board needs Blob.</p>

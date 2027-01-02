@@ -1,4 +1,4 @@
-import { POSITIONS } from '../config/constants.js';
+import { POSITIONS, SEASON_GAMES } from '../config/constants.js';
 import type { SeasonResult } from '../types/game.js';
 import { challengeShareUrl } from './challenge.js';
 
@@ -17,13 +17,20 @@ export function buildShareText(input: {
   rosterNames: string[];
   dateKey?: string | null;
   challengeCode?: string | null;
+  /** Seeded modes only: the computer's wins on the same seed. */
+  houseWins?: number | null;
 }): string {
-  const { result, modeLabel, rosterNames, dateKey, challengeCode } = input;
+  const { result, modeLabel, rosterNames, dateKey, challengeCode, houseWins } = input;
   const lines = [
     `162-0 · ${result.wins}-${result.losses} · ${result.gradeLabel}`,
     dateKey ? `${modeLabel} ${dateKey}` : `Mode: ${modeLabel}`,
     ratingSquares(result),
   ];
+  if (houseWins != null) {
+    const verdict =
+      result.wins > houseWins ? 'Beat' : result.wins < houseWins ? 'Lost to' : 'Tied';
+    lines.push(`${verdict} the House (${houseWins}-${SEASON_GAMES - houseWins})`);
+  }
   // Everyone gets the same spins in the seeded modes, so names would give them
   // away to anyone who has not played yet.
   if (!dateKey && !challengeCode) lines.push(rosterNames.join(' · '));

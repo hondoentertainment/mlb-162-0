@@ -19,7 +19,8 @@ export type AchievementId =
   | 'eralock_debut'
   | 'ironman_debut'
   | 'hof_five'
-  | 'centurion';
+  | 'centurion'
+  | 'beat_house';
 
 export interface AchievementDef {
   id: AchievementId;
@@ -108,6 +109,11 @@ export const ACHIEVEMENTS: AchievementDef[] = [
     title: 'Centurion',
     description: 'Play 100 seasons on this device.',
   },
+  {
+    id: 'beat_house',
+    title: 'Beat the House',
+    description: 'Out-draft the computer in a Daily or Challenge.',
+  },
 ];
 
 export const ACHIEVEMENT_BY_ID = Object.fromEntries(
@@ -143,6 +149,7 @@ export interface EvaluateAchievementsInput {
   result: SeasonResult;
   rosterPlayers: (Player | null)[];
   career: CareerStats;
+  houseWins?: number | null;
 }
 
 export function evaluateAchievements(input: EvaluateAchievementsInput): AchievementId[] {
@@ -178,6 +185,8 @@ export function evaluateAchievements(input: EvaluateAchievementsInput): Achievem
   if (hofCount >= 5) unlock('hof_five');
 
   if (input.career.gamesPlayed >= 100) unlock('centurion');
+
+  if (input.houseWins != null && input.result.wins > input.houseWins) unlock('beat_house');
 
   if (newly.length) saveAchievements(unlocked);
   return newly;

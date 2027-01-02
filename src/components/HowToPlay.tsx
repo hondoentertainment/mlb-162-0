@@ -49,6 +49,13 @@ export function HowToPlay() {
         season in it.
       </p>
 
+      <h3>The House</h3>
+      <p>
+        In Daily and Challenge, a computer manager drafts the same seed as you. It takes the
+        strongest pick every round and never plans ahead. Its record is on the draft screen as the
+        score to beat. Career keeps your Daily record against it.
+      </p>
+
       <h3>Leaving mid-draft</h3>
       <p>
         An unfinished draft is kept on this device. Home offers to resume it, and an unfinished
@@ -83,7 +90,8 @@ export function HowToPlay() {
         <li>
           <strong>Daily</strong> — seeded by UTC date. One attempt per day. Results post to the
           global daily board when available. The last 14 days stay on this device so you can see
-          the streak. Keep it going by playing consecutive UTC days.
+          the streak. Keep it going by playing consecutive UTC days. A Daily you missed can be
+          replayed from Career once its board has closed, without streak credit.
         </li>
         <li>
           <strong>Challenge</strong> — share a code so friends face the same spins. No skips.

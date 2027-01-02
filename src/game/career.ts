@@ -18,6 +18,8 @@ export interface CareerStats {
   dailyStreak: number;
   bestDailyStreak: number;
   lastDailyDateKey: string | null;
+  /** Dailies against the computer. Challenges are left out: codes can be replayed. */
+  house: { won: number; lost: number; tied: number };
   updatedAt: string;
 }
 
@@ -31,6 +33,7 @@ function emptyCareer(): CareerStats {
     dailyStreak: 0,
     bestDailyStreak: 0,
     lastDailyDateKey: null,
+    house: { won: 0, lost: 0, tied: 0 },
     updatedAt: new Date(0).toISOString(),
   };
 }
@@ -93,6 +96,8 @@ export interface RecordCareerInput {
   challengeCode?: string | null;
   lockedFranchiseId?: string | null;
   lockedDecade?: string | null;
+  /** The computer's wins on the same seed, in the seeded modes. */
+  houseWins?: number | null;
 }
 
 export function recordCareerResult(input: RecordCareerInput): CareerStats {
@@ -116,6 +121,13 @@ export function recordCareerResult(input: RecordCareerInput): CareerStats {
     dailyPatch = nextDailyStreak(career, input.dateKey);
   }
 
+  const house = { ...career.house };
+  if (input.mode === 'daily' && input.houseWins != null) {
+    if (input.result.wins > input.houseWins) house.won += 1;
+    else if (input.result.wins < input.houseWins) house.lost += 1;
+    else house.tied += 1;
+  }
+
   const bestWins = Math.max(career.bestWins, input.result.wins);
   const next: CareerStats = {
     gamesPlayed: career.gamesPlayed + 1,
@@ -127,6 +139,7 @@ export function recordCareerResult(input: RecordCareerInput): CareerStats {
     totalWins: career.totalWins + input.result.wins,
     byMode: { ...career.byMode, [input.mode]: nextMode },
     ...dailyPatch,
+    house,
     updatedAt: new Date().toISOString(),
   };
 

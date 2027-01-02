@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { ACHIEVEMENT_BY_ID } from '../game/achievements';
 import { shouldCelebrate } from '../game/celebrate';
 import { challengeShareUrl } from '../game/challenge';
+import { houseSeason, seededDraft } from '../game/house';
 import { buildShareText } from '../game/shareText';
 import { useGame } from '../state/gameStore';
 import { Confetti } from './Confetti';
 import { ContributionChart } from './ContributionChart';
 import { HindsightPanel } from './HindsightPanel';
+import { HousePanel } from './House';
 import { RematchBoard } from './RematchBoard';
 import { RosterBoard } from './RosterBoard';
 import { ShareCard } from './ShareCard';
@@ -20,12 +22,14 @@ export function ResultCard() {
 
   const celebrate = shouldCelebrate(result.gradeId);
   const names = state.roster.map((s) => s.player?.name ?? '—');
+  const seeded = seededDraft(state);
   const share = buildShareText({
     result,
     modeLabel,
     rosterNames: names,
     dateKey: state.dateKey,
     challengeCode: state.challengeCode,
+    houseWins: seeded && houseSeason(seeded)?.result.wins,
   });
 
   const copy = async () => {
@@ -107,6 +111,14 @@ export function ResultCard() {
           </p>
         )}
       </div>
+
+      {seeded && (
+        <HousePanel
+          seeded={seeded}
+          wins={result.wins}
+          hideNames={state.mode === 'challenge'}
+        />
+      )}
 
       {state.newAchievements.length > 0 && (
         <div className="panel unlock-panel" data-testid="new-achievements">
