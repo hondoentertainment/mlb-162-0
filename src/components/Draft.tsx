@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ROUNDS } from '../config/constants';
+import { ROUNDS, SEASON_GAMES } from '../config/constants';
 import { dismissClassicCoach, shouldShowClassicCoach } from '../game/classicCoach';
 import {
   allowsRedraw,
@@ -8,6 +8,7 @@ import {
   emptyPoolCopy,
   emptyPoolKind,
 } from '../game/draftRules';
+import { houseSeason, seededDraft } from '../game/house';
 import { formatSalary, playerSalary } from '../game/salary';
 import { personKey } from '../game/spin';
 import { draftedKeys } from '../state/gameReducer';
@@ -45,6 +46,9 @@ export function Draft() {
     if (state.mode !== 'salary' || salaryRemaining == null) return availablePlayers.length;
     return availablePlayers.filter((p) => playerSalary(p) <= salaryRemaining).length;
   }, [availablePlayers, salaryRemaining, state.mode]);
+
+  const seeded = seededDraft(state);
+  const houseWins = seeded && houseSeason(seeded)?.result.wins;
 
   const [coach, setCoach] = useState(() => shouldShowClassicCoach());
   const poolKind = emptyPoolKind({
@@ -95,6 +99,15 @@ export function Draft() {
               <>
                 {' '}
                 · Code <span data-testid="challenge-code">{state.challengeCode}</span>
+              </>
+            )}
+            {houseWins != null && (
+              <>
+                {' '}
+                · House to beat:{' '}
+                <span data-testid="house-target">
+                  {houseWins}-{SEASON_GAMES - houseWins}
+                </span>
               </>
             )}
             {state.salaryCap != null && salaryRemaining != null && (

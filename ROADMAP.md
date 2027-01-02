@@ -112,6 +112,13 @@ A sticky, shareable baseball IQ game: fast rounds, strong identity, daily ritual
 | Draft survives a refresh | Done | Daily continues instead of restarting |
 | Daily posts survive going offline | Done | Kept on the device and sent again |
 
+### v1.7 — Someone to beat
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| The House | Done | Computer manager on every Daily and Challenge seed; record in Career, badge for beating it |
+| Replay a missed Daily | Done | Same spins as a challenge; no streak credit |
+
 ---
 
 ## Principles

@@ -12,6 +12,7 @@ import { formatSalary, SALARY_CAP_M } from '../game/salary';
 import { useGame } from '../state/gameStore';
 import { DailyHistoryStrip } from './DailyHistory';
 import { DisplayNameField } from './DisplayNameField';
+import { PastDailies } from './PastDailies';
 import { InstallTip } from './InstallTip';
 import { RematchBoard } from './RematchBoard';
 import { DecadeChipGrid, FranchiseChipGrid } from './SetupPickers';
@@ -155,6 +156,7 @@ export function Home() {
       ))}
 
       <DailyHistoryStrip compact />
+      {dailyDone && <PastDailies limit={3} />}
       <InstallTip />
 
       <div className="mode-grid mode-grid-instant">

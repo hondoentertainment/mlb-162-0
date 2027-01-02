@@ -4,6 +4,7 @@ import { previousUtcDateKey } from '../game/career';
 import { utcDateKey } from '../game/daily';
 import { fetchDailyBoard, type GlobalDailyEntry } from '../game/dailyBoard';
 import { loadLeaderboard } from '../game/leaderboard';
+import { HouseLine } from './House';
 
 type Tab = 'classic' | 'daily' | 'yesterday';
 
@@ -147,6 +148,7 @@ export function Leaderboard() {
             UTC {dateKey} · same spins for everyone
             {tab === 'yesterday' ? ' · yesterday’s top 10' : ''}
           </p>
+          <HouseLine seeded={{ dateKey }} />
           <DailyList
             entries={tab === 'yesterday' ? dailyEntries.slice(0, 10) : dailyEntries}
             loading={loading}

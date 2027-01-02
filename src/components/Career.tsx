@@ -8,6 +8,7 @@ import {
 import { displayDailyStreak, loadCareer } from '../game/career';
 import { formatGameLogDate, loadGameLog } from '../game/gameLog';
 import { DailyHistoryStrip } from './DailyHistory';
+import { PastDailies } from './PastDailies';
 import { DisplayNameField } from './DisplayNameField';
 
 const MODE_ORDER: GameMode[] = [
@@ -67,6 +68,16 @@ export function Career() {
         </div>
       </div>
 
+      {career.house.won + career.house.lost + career.house.tied > 0 && (
+        <p className="lede" style={{ marginTop: '1rem' }} data-testid="career-house">
+          Dailies against the House:{' '}
+          <strong>
+            {career.house.won} won, {career.house.lost} lost
+            {career.house.tied > 0 && `, ${career.house.tied} tied`}
+          </strong>
+        </p>
+      )}
+
       {career.bestGradeLabel !== '—' && (
         <p className="lede" style={{ marginTop: '1rem' }}>
           Peak grade: <strong>{career.bestGradeLabel}</strong>
@@ -74,6 +85,7 @@ export function Career() {
       )}
 
       <DailyHistoryStrip />
+      <PastDailies />
       <DisplayNameField />
 
       <h3 className="subhead">Season log</h3>

@@ -41,6 +41,7 @@ import {
   type DraftSlot,
 } from '../game/savedDraft';
 import { rosterSpend } from '../game/salary';
+import { houseSeason, seededDraft } from '../game/house';
 import { simulateSeason } from '../game/simulate';
 import { getAvailablePlayers, playersOnSpin } from '../game/spin';
 import type { Player } from '../types/game';
@@ -294,6 +295,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
       savePendingDaily(pending);
     }
 
+    const seeded = seededDraft(state);
+    const houseWins = seeded && houseSeason(seeded)?.result.wins;
     const career = recordCareerResult({
       mode,
       result,
@@ -302,12 +305,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
       challengeCode,
       lockedFranchiseId: state.lockedFranchiseId,
       lockedDecade: state.lockedDecade,
+      houseWins,
     });
     const newAchievements = evaluateAchievements({
       mode,
       result,
       rosterPlayers: state.roster.map((s) => s.player),
       career,
+      houseWins,
     });
     clearDraft(slotForMode(mode));
 

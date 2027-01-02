@@ -22,6 +22,10 @@ The **Encyclopedia** searches the pool (hide stats to practice Diamond IQ). Ever
 
 Each spin lists every player from that franchise and decade — 1,800+ unique names, and every club era can field a full starting nine (C through SP) plus bench. Fits sit on top, Hall of Famers first; filter by an open position when the list is long. A player can only be drafted once, even if he appears in several team-eras — those names stay visible and marked. Empty legal pools redraw automatically in the relaxed modes (not a skip). Daily, Challenge, and Ironman never grant a redraw.
 
+**The House** is a computer manager who drafts every Daily and Challenge on the same seed, so there is always a score to beat, even on an empty board. It takes the strongest legal pick each round and never looks ahead. The draft screen shows its record, the result says who won, and Career keeps your Daily record against it.
+
+Missed a Daily? Once its board has closed, Home (after today's Daily) and Career offer it again as a challenge with the same spins. Replays never count toward the streak.
+
 Challenge codes have a rematch board. Daily and Challenge boards take an optional display name (this device only). Every finished season is stored in a local season log. Share cards show the starting nine and, for Challenge, the code.
 
 Every finished season breaks down where the wins came from, scoring each roster slot against your roster average. It also shows the best nine that could be found in the spins you were dealt (record only in Challenge, because codes get replayed; not shown in Salary Cap).
@@ -35,7 +39,7 @@ An unfinished draft survives a refresh: Home offers to resume it, and an unfinis
 | Drafting | Median wins | 140+ | 162-0 |
 |---|---|---|---|
 | Random legal picks | 62 | 0% | 0% |
-| Highest-rated pick every round | 112 | 12% | 1.7% |
+| The House: strongest pick every round | 112 | 12% | 1.7% |
 | Best nine found in hindsight | 139 | 49% | 9.7% |
 
 ## Career

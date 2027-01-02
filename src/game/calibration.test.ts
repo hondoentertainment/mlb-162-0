@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LEADERBOARD_MIN_WINS, POSITIONS, SEASON_GAMES } from '../config/constants';
-import type { RosterSlot, SpinResult } from '../types/game';
+import type { RosterSlot } from '../types/game';
+import { encodeChallengeSeed } from './challenge';
 import { spinForRound } from './draftSequence';
 import { bestNineFromSpins } from './hindsight';
+import { houseSeason } from './house';
 import { mulberry32 } from './rng';
-import { isLegend, playerRating, simulateSeason } from './simulate';
+import { simulateSeason } from './simulate';
 import { getAvailablePlayers, personKey } from './spin';
 
 /**
@@ -13,10 +15,9 @@ import { getAvailablePlayers, personKey } from './spin';
  */
 const DRAFTS = 400;
 
-function playDraft(seed: number, choose: 'best' | 'random') {
+function randomWins(seed: number): number {
   const rand = mulberry32(seed + 1);
   const roster: RosterSlot[] = POSITIONS.map((position) => ({ position, player: null }));
-  const spins: SpinResult[] = [];
   for (let round = 1; round <= POSITIONS.length; round++) {
     const open = roster.filter((s) => !s.player).map((s) => s.position);
     const drafted = new Set(roster.flatMap((s) => (s.player ? [personKey(s.player)] : [])));
@@ -27,23 +28,15 @@ function playDraft(seed: number, choose: 'best' | 'random') {
       openPositions: open,
       drafted,
     });
-    spins.push(spin);
     const options = getAvailablePlayers(spin, open, drafted).flatMap((player) =>
       player.positions
         .filter((position) => open.includes(position))
-        .map((position) => ({
-          player,
-          position,
-          value: playerRating(player, position) + (isLegend(player) ? 0.15 : 0),
-        })),
+        .map((position) => ({ player, position })),
     );
-    const pick =
-      choose === 'random'
-        ? options[Math.floor(rand() * options.length)]!
-        : options.reduce((a, b) => (b.value > a.value ? b : a));
+    const pick = options[Math.floor(rand() * options.length)]!;
     roster.find((s) => s.position === pick.position)!.player = pick.player;
   }
-  return { spins, wins: simulateSeason(roster).wins };
+  return simulateSeason(roster).wins;
 }
 
 const seeds = Array.from({ length: DRAFTS }, (_, i) => (i + 1) * 7919);
@@ -51,12 +44,13 @@ const median = (list: number[]) => [...list].sort((a, b) => a - b)[Math.floor(li
 const share = (list: number[], min: number) => list.filter((w) => w >= min).length / list.length;
 
 describe('win curve calibration', () => {
-  const strong = seeds.map((seed) => playDraft(seed, 'best'));
-  const strongWins = strong.map((d) => d.wins);
+  // The House takes the strongest pick every round, so it stands in for a strong player.
+  const strong = seeds.map((seed) => houseSeason({ challengeCode: encodeChallengeSeed(seed) })!);
+  const strongWins = strong.map((d) => d.result.wins);
   const hindsight = strong.map((d) => bestNineFromSpins(d.spins)!.result.wins);
 
   it('rewards good picks over random ones', () => {
-    const random = median(seeds.map((seed) => playDraft(seed, 'random').wins));
+    const random = median(seeds.map(randomWins));
     expect(random).toBeLessThan(85);
     expect(median(strongWins)).toBeGreaterThan(random + 30);
     expect(median(strongWins)).toBeGreaterThanOrEqual(100);
@@ -75,7 +69,7 @@ describe('win curve calibration', () => {
   });
 
   it('almost always finds a nine in hindsight at least as good as the one drafted', () => {
-    const beaten = strong.filter((d, i) => hindsight[i]! < d.wins).length;
+    const beaten = strong.filter((d, i) => hindsight[i]! < d.result.wins).length;
     expect(beaten / DRAFTS).toBeLessThan(0.02);
   });
 });
